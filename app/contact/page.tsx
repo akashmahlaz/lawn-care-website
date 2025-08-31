@@ -35,8 +35,8 @@ export default function ContactPage() {
                   </a>
                 </li>
                 <li>
-                  <a href="mailto:hello@greenedge.nz" className="text-slate-500 hover:opacity-80">
-                    Email: hello@greenedge.nz
+                  <a href="mailto:info@aimbestmowing.com" className="text-slate-500 hover:opacity-80">
+                    Email: info@aimbestmowing.com
                   </a>
                 </li>
                 <li className="text-slate-500">Hours: Mon–Sat, 8am–6pm</li>
