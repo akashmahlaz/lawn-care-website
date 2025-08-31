@@ -1,4 +1,5 @@
 import Link from "next/link"
+import Image from "next/image"
 
 export function Hero() {
   return (
@@ -6,7 +7,7 @@ export function Hero() {
       <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-12 md:grid-cols-2 md:py-20">
         <div className="space-y-5">
           <h1 className="text-balance text-3xl font-semibold text-slate-900 md:text-5xl">
-            Expert Lawn Care and Garden Maintenance
+            Expert Lawn Care and  <span className="text-green-600">Garden</span> Maintenance
           </h1>
           <p className="text-pretty text-slate-500 md:text-lg">
             From lawn mowing and hedge trimming to full garden clean-ups and landscaping—reliable, professional service
@@ -35,11 +36,14 @@ export function Hero() {
             <li>• Rubbish Removal</li>
           </ul>
         </div>
-        <div className="relative">
-          <img
+        <div className="relative">       
+          <Image
             src="/lush-lawn-with-tidy-hedges.png"
             alt="A freshly mowed lawn with neatly trimmed hedges"
-            className="h-auto w-full rounded border border-slate-500/20"
+            width={1600}
+            height={1000}
+            priority
+            className="w-full rounded border border-slate-500/20 object-cover"
           />
         </div>
       </div>

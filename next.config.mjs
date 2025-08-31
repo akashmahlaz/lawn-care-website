@@ -7,7 +7,7 @@ const nextConfig = {
     ignoreBuildErrors: true,
   },
   images: {
-    unoptimized: true,
+    // Removed unoptimized property to enable Next.js image optimization
   },
 }
 

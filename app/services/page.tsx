@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { SiteHeader } from "@/components/site-header"
 import { SiteFooter } from "@/components/site-footer"
 import Link from "next/link"
+import Image from "next/image"
 import { services } from "@/lib/services"
 
 export const metadata: Metadata = {
@@ -24,10 +25,12 @@ export default function ServicesPage() {
           {services.map((s) => (
             <article key={s.title} className="rounded border border-slate-500/20 bg-white p-4">
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <img
+                <Image
                   src={s.heroImage || "/placeholder.svg?height=320&width=640&query=service"}
                   alt={s.title}
-                  className="h-auto w-full rounded border border-slate-500/10"
+                  width={1200}
+                  height={675}
+                  className="w-full rounded border border-slate-500/10 object-cover"
                 />
                 <div>
                   <h2 className="text-xl font-semibold text-slate-900">{s.title}</h2>

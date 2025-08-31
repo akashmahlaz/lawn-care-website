@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { SiteHeader } from "@/components/site-header"
 import { SiteFooter } from "@/components/site-footer"
 import { ContactForm } from "@/components/contact-form"
+import Image from "next/image"
 
 export const metadata: Metadata = {
   title: "Contact | GreenEdge Lawn Care",
@@ -49,10 +50,12 @@ export default function ContactPage() {
                   <li key={a}>• {a}</li>
                 ))}
               </ul>
-              <img
+              <Image
                 src="/coverage-map-new-zealand.png"
                 alt="Coverage map of New Zealand"
-                className="mt-3 h-auto w-full rounded border border-slate-500/10"
+                width={1200}
+                height={800}
+                className="mt-3 w-full rounded border border-slate-500/10 object-contain"
               />
             </div>
           </aside>

@@ -59,10 +59,13 @@ export default function ServiceDetailPage({ params }: { params: { slug: string }
         </nav>
 
         <header className="mt-4 grid grid-cols-1 gap-6 md:grid-cols-2">
-          <img
+          <Image
             src={service.heroImage || "/placeholder.svg?height=360&width=720&query=service-hero-wide"}
             alt={service.title}
-            className="h-auto w-full rounded border border-slate-500/10"
+            width={1400}
+            height={788}
+            priority
+            className="w-full rounded border border-slate-500/10 object-cover"
           />
           <div>
             <h1 className="text-balance text-3xl font-semibold text-slate-900 md:text-4xl">{service.title}</h1>
