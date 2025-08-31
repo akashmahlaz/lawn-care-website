@@ -200,7 +200,7 @@ export function ContactForm() {
           href="tel:+64211121761"
           className="rounded border border-slate-500/30 px-5 py-2.5 text-center text-sm font-semibold text-slate-900 hover:opacity-80"
         >
-          Call: +64 21 112 1761
+          Call: 0800 467 856
         </a>
       </div>
 
