@@ -72,7 +72,7 @@ export default function AboutPage() {
               Apply Now
             </a>
             <a
-              href="mailto:info@aimbestmowing.com"
+              href="mailto:franchise@greenedge.nz"
               className="rounded border border-slate-500/30 px-4 py-2 text-sm font-semibold text-slate-900 hover:opacity-80"
             >
               Email Questions

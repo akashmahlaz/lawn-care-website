@@ -20,7 +20,7 @@ export function Hero() {
               Request a Quote
             </Link>
             <a
-              href="tel:+6400000000"
+              href="tel:+64211121761"
               className="rounded border border-slate-500/30 px-5 py-3 text-center text-sm font-semibold text-slate-900 hover:opacity-80"
             >
               Call Us: +64 21 112 1761

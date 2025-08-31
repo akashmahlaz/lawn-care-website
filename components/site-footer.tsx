@@ -25,12 +25,12 @@ export function SiteFooter() {
             </li>
             <li>
               <Link href="/privacy-policy" className="text-slate-500 hover:opacity-80">
-                Privacy Policy
+                Privacy Policy 
               </Link>
             </li>
             <li>
-              <Link href="/terms-of-service" className="text-slate-500 hover:opacity-80">
-                Terms of Service
+              <Link href="/terms-and-conditions" className="text-slate-500 hover:opacity-80">
+                Terms and Conditions 
               </Link>
             </li>
             <li>
@@ -52,19 +52,16 @@ export function SiteFooter() {
             <li>
               <a href="mailto:info@aimbestmowing.com" className="text-slate-500 hover:opacity-80">
                 info@aimbestmowing.com
-
               </a>
             </li>
-            <li className="text-slate-500">Mon–Fri: 8am–6pm</li>
-            <li className="text-slate-500">Sat:   8am–3pm</li>
-            <li className="text-slate-500">Sun:   8am–1pm</li>
+            <li className="text-slate-500">Mon–Sat, 8am–6pm</li>
           </ul>
         </div>
       </div>
       <div className="border-t border-slate-500/20">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
           <p className="text-xs text-slate-500">
-            &copy; {new Date().getFullYear()} AimBestMowing. All rights reserved.
+            &copy; {new Date().getFullYear()} Aim Best Mowing. All rights reserved.
           </p>
           <div className="flex gap-3">
             <a href="https://www.facebook.com/aimbestmowing" className="text-xs text-slate-500 hover:opacity-80">
@@ -73,7 +70,7 @@ export function SiteFooter() {
             <a href="https://www.instagram.com/aimbestmowing" className="text-xs text-slate-500 hover:opacity-80">
               Instagram
             </a>
-            <a href="https://www.linkedin.com/company/aimbestmowing" className="text-xs text-slate-500 hover:opacity-80">
+            <a href="https://www.linkedin.com/nz/aimbestmowing" className="text-xs text-slate-500 hover:opacity-80">
               LinkedIn
             </a>
           </div>
