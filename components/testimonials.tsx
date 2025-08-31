@@ -3,21 +3,21 @@ import Image from "next/image"
 const testimonials = [
   {
     name: "Sophie T.",
-    location: "Auckland",
+    location: "Invercargill",
     quote: "They transformed our overgrown yard in one afternoon. Fast, friendly, and professional.",
     before: "/overgrown-lawn-before.png",
     after: "/tidy-lawn-after.png",
   },
   {
     name: "Daniel K.",
-    location: "Wellington",
+    location: "Gore",
     quote: "Regular mowing and hedge trimming keeps our property looking great. Highly recommend.",
     before: "/messy-hedge-before.png",
     after: "/trimmed-hedge-after.png",
   },
   {
     name: "Priya R.",
-    location: "Christchurch",
+    location: " Winton",
     quote: "Responsive and reliable—exactly what we needed for our rental properties.",
     before: "/cluttered-garden-before.png",
     after: "/clean-garden-after.png",

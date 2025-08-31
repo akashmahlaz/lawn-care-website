@@ -15,12 +15,12 @@ export function generateStaticParams() {
 
 export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
   const service = getServiceBySlug(params.slug)
-  if (!service) return { title: "Service not found | GreenEdge Lawn Care" }
+  if (!service) return { title: "Service not found | Aim  best Mowing" }
   return {
-    title: `${service.title} | GreenEdge Lawn Care`,
+    title: `${service.title} | Aim  best Mowing`,
     description: service.description,
     openGraph: {
-      title: `${service.title} | GreenEdge Lawn Care`,
+      title: `${service.title} | Aim  best Mowing`,
       description: service.description,
       images: service.heroImage ? [{ url: service.heroImage }] : undefined,
       type: "website",
@@ -64,7 +64,6 @@ export default function ServiceDetailPage({ params }: { params: { slug: string }
             alt={service.title}
             width={1400}
             height={788}
-            priority
             className="w-full rounded border border-slate-500/10 object-cover"
           />
           <div>
@@ -88,10 +87,10 @@ export default function ServiceDetailPage({ params }: { params: { slug: string }
                 Get a free quote
               </Link>
               <a
-                href="tel:+64211121761"
+                href="tel:0800 467 856"
                 className="rounded border border-slate-500/20 px-4 py-2 text-sm font-medium text-slate-900 hover:bg-slate-50"
               >
-                Call +64 21 112 1761
+                Call 0800 467 856
               </a>
             </div>
 
@@ -181,7 +180,7 @@ export default function ServiceDetailPage({ params }: { params: { slug: string }
               Get a free quote
             </Link>
             <a
-              href="mailto:hello@example.com"
+              href="mailto:info@aimbestmowing.com"
               className="rounded border border-slate-500/20 px-4 py-2 text-sm font-medium text-slate-900 hover:bg-slate-50"
             >
               Email us
@@ -227,7 +226,7 @@ export default function ServiceDetailPage({ params }: { params: { slug: string }
               name: service.title,
               description: service.description,
               areaServed: "Local",
-              provider: { "@type": "LocalBusiness", name: "GreenEdge Lawn Care" },
+              provider: { "@type": "LocalBusiness", name: "Aim  best Mowing" },
             }),
           }}
         />

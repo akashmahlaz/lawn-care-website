@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { SiteHeader } from "@/components/site-header"
 import { SiteFooter } from "@/components/site-footer"
+import { Testimonials } from "@/components/testimonials"
 
 export const metadata: Metadata = {
   title: "About Us | GreenEdge Lawn Care",
@@ -53,7 +54,7 @@ export default function AboutPage() {
           </div>
         </div>
 
-        <section className="mt-10 rounded border border-slate-500/20 p-4">
+        {/* <section className="mt-10 rounded border border-slate-500/20 p-4">
           <h2 className="text-lg font-semibold text-slate-900">Franchise Opportunities</h2>
           <p className="mt-2 text-sm text-slate-500">
             Build your own business with our proven systems, training, and support. We provide brand, marketing, and
@@ -78,7 +79,8 @@ export default function AboutPage() {
               Email Questions
             </a>
           </div>
-        </section>
+        </section> */}
+        <Testimonials/>
       </section>
       <SiteFooter />
     </main>

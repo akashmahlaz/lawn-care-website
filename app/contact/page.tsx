@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     "Get a fast, friendly quote. Call, email, or send a message. View our service coverage areas across New Zealand.",
 }
 
-const areas = ["Auckland", "North Shore", "Wellington", "Lower Hutt", "Christchurch", "Hamilton", "Tauranga"]
+const areas = [ "Invercargill", "Winton","Gore" ,"Bluff", "Riverton", "Edendale", "Wyndham", "Mataura", "Wallacetown", "Otatara"]
 
 export default function ContactPage() {
   return (
@@ -31,8 +31,8 @@ export default function ContactPage() {
               <h2 className="text-lg font-semibold text-slate-900">Quick Contact</h2>
               <ul className="mt-2 space-y-2 text-sm">
                 <li>
-                  <a href="tel:+64211121761" className="text-slate-500 hover:opacity-80">
-                    Phone: +64 21 112 1761
+                  <a href="tel:0800467856" className="text-slate-500 hover:opacity-80">
+                    Phone: 0800 467 856
                   </a>
                 </li>
                 <li>
@@ -51,7 +51,7 @@ export default function ContactPage() {
                 ))}
               </ul>
               <Image
-                src="/coverage-map-new-zealand.png"
+                src="/MapSep 1, 2025, 04_26_10 AM.png"
                 alt="Coverage map of New Zealand"
                 width={1200}
                 height={800}

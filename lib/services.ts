@@ -49,15 +49,15 @@ export const services: Service[] = [
     features: ["Formal shaping", "Health-focused pruning", "Green waste removal"],
   },
   {
-    slug: "landscaping",
-    title: "Landscaping",
-    description: "Turfing, edging, small features, and pathway installs.",
-    benefit: "Boost kerb appeal with thoughtful design upgrades.",
-    cardImage: "/small-garden-landscaping-features.png",
-    heroImage: "/lush-residential-landscaping.png",
+    slug: "pruning",
+    title: "Pruning",
+    description: "Shaping, pruning, and ongoing plant health checks.",
+    benefit: "Crisp lines and healthier hedges and shrubs.",
+    cardImage: "/hedge-trimming.png",
+    heroImage: "/hedge-trimming-wide.png",
     longDescription:
-      "Small landscaping upgrades that make a big difference—new turf, edging, features, and paths designed to suit your space and budget.",
-    features: ["New turf and repairs", "Edging and borders", "Small features and pathways"],
+      "Careful pruning techniques that promote healthy, even growth across seasons. Remove dead, diseased, or damaged branches and maintain a natural shape.",
+    features: ["Shaping and pruning", "Health-focused pruning", "Green waste removal"],
   },
   {
     slug: "gutter-cleaning",

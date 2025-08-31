@@ -45,8 +45,8 @@ export function SiteFooter() {
           <h3 className="mb-3 text-sm font-semibold text-slate-900">Contact</h3>
           <ul className="space-y-2 text-sm">
             <li>
-              <a href="tel:+64211121761" className="text-slate-500 hover:opacity-80">
-                +64 21 112 1761
+              <a href="tel:0800467856" className="text-slate-500 hover:opacity-80">
+                 0800 467 856
               </a>
             </li>
             <li>

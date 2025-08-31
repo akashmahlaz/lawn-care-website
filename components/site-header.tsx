@@ -13,8 +13,8 @@ const nav = [
     label: "Gardening",
     href: "/services",
     children: [
-      { href: "/services/landscaping", label: "Garden Landscaping" },
-      { href: "/services/hedge-trimming", label: "Hedge Trimming & Pruning" },
+      { href: "/services/hedge-trimming", label: "Hedge Trimming" },
+      { href: "/services/pruning", label: "Pruning" },
     ],
   },
   {
@@ -165,11 +165,11 @@ export function SiteHeader() {
         {/* Contact + CTA */}
         <div className="flex items-center gap-4">
           <a
-            href="tel:+64211121761"
+            href="tel:0800467856"
             className="hidden text-sm font-medium text-slate-900 hover:text-green-700 transition-colors duration-200 md:inline"
-            aria-label="Call us: +64 21 112 1761"
+            aria-label="Call us: 0800 467 856"
           >
-            +64 21 112 1761
+             0800 467 856
           </a>
           <Link
             href="/contact"
@@ -254,12 +254,12 @@ export function SiteHeader() {
           {/* Mobile contact info */}
           <div className="pt-4 mt-2 border-t border-slate-200">
             <a
-              href="tel:+64211121761"
+              href="tel:+0800467856"
               className="block py-2 text-sm font-medium text-slate-900 hover:text-green-700"
-              aria-label="Call us: +64 21 112 1761"
+              aria-label="Call us: 0800 467 856"
               onClick={() => setMobileMenuOpen(false)}
             >
-              +64 21 112 1761
+              0800 467 856
             </a>
             <Link
               href="/contact"

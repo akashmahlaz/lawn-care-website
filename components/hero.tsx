@@ -7,7 +7,7 @@ export function Hero() {
       <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-12 md:grid-cols-2 md:py-20">
         <div className="space-y-5">
           <h1 className="text-balance text-3xl font-semibold text-slate-900 md:text-5xl">
-            Expert Lawn Care and  <span className="text-green-600">Garden</span> Maintenance
+            Expert Lawn Care and  Maintenance
           </h1>
           <p className="text-pretty text-slate-500 md:text-lg">
             From lawn mowing and hedge trimming to full garden clean-ups and landscaping—reliable, professional service
@@ -21,10 +21,10 @@ export function Hero() {
               Request a Quote
             </Link>
             <a
-              href="tel:+64211121761"
+              href="tel:0800467856"
               className="rounded border border-slate-500/30 px-5 py-3 text-center text-sm font-semibold text-slate-900 hover:opacity-80"
             >
-              Call Us: +64 21 112 1761
+              Call Us: 0800 467 856
             </a>
           </div>
           <ul className="mt-3 grid grid-cols-2 gap-2 text-sm text-slate-500 md:max-w-md">
@@ -42,7 +42,6 @@ export function Hero() {
             alt="A freshly mowed lawn with neatly trimmed hedges"
             width={1600}
             height={1000}
-            priority
             className="w-full rounded border border-slate-500/20 object-cover"
           />
         </div>
