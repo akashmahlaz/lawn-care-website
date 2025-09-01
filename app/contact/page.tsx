@@ -40,7 +40,7 @@ export default function ContactPage() {
               <div className="relative w-full overflow-hidden rounded-lg" style={{ paddingTop: '56.25%' }}>
                 <iframe
                   className="absolute inset-0 h-full w-full border-0"
-                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3489.297784281901!2d154.505945915278!3d-46.4827578789755!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x6d300403057ffa57%3A0x7255f9895894584c!2sInvercargill%2C%20Southland%2C%20New%20Zealand!5e0!3m2!1sen!2sus!4v1685948038579!5m2!1sen!2sus"
+                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d139817.5209!2d168.3076!3d-46.4132!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x6d300403057ffa57%3A0x7255f9895894584c!2sInvercargill%2C%20Southland%2C%20New%20Zealand!5e0!3m2!1sen!2sus!4v1685948038579!5m2!1sen!2sus"
                   allowFullScreen
                   loading="lazy"
                   referrerPolicy="no-referrer-when-downgrade"
