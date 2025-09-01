@@ -123,3 +123,26 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Facebook Page Plugin Styles */
+.fb-page {
+  display: inline-block;
+  position: relative;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+.fb-page iframe {
+  border: none !important;
+  border-radius: 8px !important;
+}
+
+/* Ensure Facebook embed is responsive */
+@media (max-width: 768px) {
+  .fb-page {
+    width: 100% !important;
+    max-width: 340px !important;
+  }
+}
