@@ -6,7 +6,7 @@ import Image from "next/image"
 import { services } from "@/lib/services"
 
 export const metadata: Metadata = {
-  title: "Services | GreenEdge Lawn Care",
+  title: "Services | Aim Best Mowing",
   description:
     "Lawn mowing, garden maintenance, hedge trimming, landscaping, gutter cleaning, and commercial solutions with benefits outlined for each service.",
 }

@@ -4,7 +4,7 @@ import { SiteFooter } from "@/components/site-footer"
 import { Testimonials } from "@/components/testimonials"
 
 export const metadata: Metadata = {
-  title: "About Us | GreenEdge Lawn Care",
+  title: "About Us | Aim Best Mowing",
   description:
     "Our story, mission, values, and team standards. Learn about franchise opportunities and why customers trust us.",
 }
@@ -73,7 +73,7 @@ export default function AboutPage() {
               Apply Now
             </a>
             <a
-              href="mailto:franchise@greenedge.nz"
+              href="mailto:info@aimbestmowing.com"
               className="rounded border border-slate-500/30 px-4 py-2 text-sm font-semibold text-slate-900 hover:opacity-80"
             >
               Email Questions

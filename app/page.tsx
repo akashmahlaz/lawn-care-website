@@ -7,7 +7,7 @@ import { SiteHeader } from "@/components/site-header"
 import { SiteFooter } from "@/components/site-footer"
 
 export const metadata: Metadata = {
-  title: "GreenEdge Lawn Care | Expert Lawn Care and Garden Maintenance",
+  title: "Aim Best Mowing | Expert Lawn Care and Garden Maintenance",
   description:
     "Professional lawn mowing, garden maintenance, hedge trimming, landscaping, gutter cleaning, and commercial lawn care. Fast, friendly, and reliable service.",
 }

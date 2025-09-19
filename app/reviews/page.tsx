@@ -4,7 +4,7 @@ import { SiteFooter } from "@/components/site-footer"
 import { Testimonials } from "@/components/testimonials"
 
 export const metadata: Metadata = {
-  title: "Reviews | GreenEdge Lawn Care",
+  title: "Reviews | Aim Best Mowing",
   description: "Read genuine client feedback and see before-and-after results from our recent projects.",
 }
 
