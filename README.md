@@ -1,5 +1,5 @@
 # Aim Best Mowing
-## 1. This project is a website for Aim Best Mowing, a lawn care company in New Zealand. SEE   [LIVE DEMO by click on live demo](https://lawn-care-website.vercel.app/)
+## 1. This project is a website for Aim Best Mowing, a lawn care company in New Zealand. SEE   [LIVE DEMO](https://lawn-care-website.vercel.app/)
 
 ## Guide to run this project on your computer locally is given in section 3
 #### The website is built using Next.js and shadcn components.
@@ -28,7 +28,7 @@ Set-ExecutionPolicy Unrestricted
 ## Clone this project
 ### 1. open vs code then ctrl+` or ctrl+j and in terminal run the following command
 
-#### 2. To clone and From below copy and run the following command
+#### 2. To clone and copy from below and run the following command
 
 
 
