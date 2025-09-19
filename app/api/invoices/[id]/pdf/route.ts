@@ -21,13 +21,14 @@ export async function GET(
       )
     }
     
-    // For now, return the HTML content that can be printed as PDF by the browser
-    const htmlContent = await generateInvoicePDF(invoice)
+    // Generate actual PDF using Puppeteer
+    const pdfBuffer = await generateInvoicePDF(invoice)
     
-    // Return HTML that will open in a new window for printing/PDF generation
-    return new NextResponse(htmlContent, {
+    // Return PDF file with proper download headers
+    return new NextResponse(pdfBuffer, {
       headers: {
-        'Content-Type': 'text/html; charset=utf-8',
+        'Content-Type': 'application/pdf',
+        'Content-Disposition': `attachment; filename="invoice-${invoice.invoiceNumber}.pdf"`,
         'Cache-Control': 'no-cache'
       }
     })

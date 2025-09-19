@@ -113,26 +113,33 @@ export default function InvoiceViewPage() {
     if (!invoice) return
     
     try {
-      // Open the PDF endpoint in a new window for browser print-to-PDF
-      const pdfUrl = `/api/invoices/${invoiceId}/pdf`
-      const newWindow = window.open(pdfUrl, '_blank', 'width=800,height=600')
+      // Fetch the PDF file from the API
+      const response = await fetch(`/api/invoices/${invoiceId}/pdf`)
       
-      if (!newWindow) {
-        alert('Please allow popups to download the PDF')
-        return
+      if (!response.ok) {
+        throw new Error('Failed to generate PDF')
       }
       
-      // Add print functionality to the new window
-      newWindow.onload = () => {
-        setTimeout(() => {
-          newWindow.focus()
-          newWindow.print()
-        }, 500)
-      }
+      // Get the PDF as a blob
+      const pdfBlob = await response.blob()
+      
+      // Create a download link
+      const downloadUrl = window.URL.createObjectURL(pdfBlob)
+      const downloadLink = document.createElement('a')
+      downloadLink.href = downloadUrl
+      downloadLink.download = `invoice-${invoice.invoiceNumber}.pdf`
+      
+      // Trigger the download
+      document.body.appendChild(downloadLink)
+      downloadLink.click()
+      document.body.removeChild(downloadLink)
+      
+      // Clean up the URL object
+      window.URL.revokeObjectURL(downloadUrl)
       
     } catch (error) {
-      console.error('Error opening PDF:', error)
-      alert('Failed to open PDF')
+      console.error('Error downloading PDF:', error)
+      alert('Failed to download PDF')
     }
   }
 
@@ -163,7 +170,7 @@ export default function InvoiceViewPage() {
     if (!invoice) return
     
     // Import and use the print function
-    import('@/lib/pdf-generator').then(({ printInvoice }) => {
+    import('@/lib/print-invoice').then(({ printInvoice }) => {
       printInvoice({
         _id: invoice._id,
         invoiceNumber: invoice.invoiceNumber,

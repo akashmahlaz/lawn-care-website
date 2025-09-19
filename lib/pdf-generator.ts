@@ -1,5 +1,34 @@
 import { formatCurrency, formatDate } from './utils'
 
+// Only import puppeteer dynamically to avoid client-side bundling
+let puppeteer: any = null
+
+// Lazy load puppeteer only when needed (server-side)
+const getPuppeteer = async () => {
+  if (!puppeteer && typeof window === 'undefined') {
+    puppeteer = await import('puppeteer')
+  }
+  return puppeteer
+}
+
+// Get Chrome executable path from Puppeteer browsers
+const getChromeExecutablePath = async () => {
+  try {
+    const { computeExecutablePath, Browser } = await import('@puppeteer/browsers')
+    const path = await import('path')
+    const os = await import('os')
+    
+    return await computeExecutablePath({
+      browser: Browser.CHROME,
+      buildId: '140.0.7339.82', // Use the installed Chrome version
+      cacheDir: path.join(os.homedir(), '.cache', 'puppeteer')
+    })
+  } catch (error) {
+    console.log('Using default Chrome path:', error)
+    return undefined // Fall back to Puppeteer's default
+  }
+}
+
 interface InvoiceData {
   _id: string
   invoiceNumber: string
@@ -32,11 +61,8 @@ interface InvoiceData {
   notes?: string
 }
 
-// Server-side PDF generation function using basic HTML to PDF conversion
+// Server-side PDF generation function using Puppeteer
 export async function generateInvoicePDF(invoice: InvoiceData): Promise<Buffer> {
-  // For now, we'll create a simple text-based PDF representation
-  // In a production environment, you would use a library like puppeteer or @react-pdf/renderer
-  
   const htmlContent = `
     <!DOCTYPE html>
     <html>
@@ -45,60 +71,136 @@ export async function generateInvoicePDF(invoice: InvoiceData): Promise<Buffer> 
       <title>Invoice ${invoice.invoiceNumber}</title>
       <style>
         body {
-          font-family: Arial, sans-serif;
-          margin: 40px;
+          font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+          margin: 0;
+          padding: 40px;
           color: #111827;
           line-height: 1.6;
+          background: white;
+        }
+        .invoice-container {
+          max-width: 800px;
+          margin: 0 auto;
+          background: white;
         }
         .header {
           display: flex;
           justify-content: space-between;
+          align-items: flex-start;
           margin-bottom: 40px;
+          padding-bottom: 20px;
+          border-bottom: 3px solid #16a34a;
+        }
+        .company-info {
+          flex: 1;
+        }
+        .company-logo {
+          display: inline-flex;
+          align-items: center;
+          gap: 12px;
+          margin-bottom: 16px;
+        }
+        .logo-icon {
+          width: 48px;
+          height: 48px;
+          background: #16a34a;
+          border-radius: 8px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          color: white;
+          font-weight: bold;
+          font-size: 18px;
         }
         .company-name {
-          font-size: 24px;
+          font-size: 28px;
           font-weight: bold;
           color: #16a34a;
-          margin-bottom: 8px;
+          margin: 0;
+        }
+        .company-tagline {
+          color: #6b7280;
+          font-size: 14px;
+          margin: 4px 0 0 0;
         }
         .company-details {
           font-size: 14px;
           color: #6b7280;
+          line-height: 1.4;
         }
         .invoice-title {
           text-align: right;
+          flex: 1;
         }
         .invoice-title h1 {
-          font-size: 32px;
-          margin: 0 0 12px 0;
+          font-size: 36px;
+          margin: 0 0 16px 0;
+          color: #111827;
+          font-weight: 700;
         }
         .invoice-details {
           font-size: 14px;
           color: #4b5563;
+          text-align: right;
+          line-height: 1.6;
+        }
+        .invoice-number {
+          background: #f3f4f6;
+          padding: 4px 8px;
+          border-radius: 4px;
+          font-family: monospace;
+          font-weight: bold;
         }
         .bill-to {
-          margin: 30px 0;
+          margin: 40px 0;
+          background: #f9fafb;
+          padding: 24px;
+          border-radius: 8px;
+          border-left: 4px solid #16a34a;
         }
         .bill-to h3 {
-          font-size: 16px;
-          margin-bottom: 12px;
+          font-size: 18px;
+          margin: 0 0 16px 0;
+          color: #111827;
+          font-weight: 600;
         }
-        table {
+        .customer-name {
+          font-size: 18px;
+          font-weight: 600;
+          color: #111827;
+          margin-bottom: 8px;
+        }
+        .customer-details {
+          font-size: 14px;
+          color: #4b5563;
+          line-height: 1.5;
+        }
+        .items-table {
           width: 100%;
           border-collapse: collapse;
-          margin: 30px 0;
+          margin: 40px 0;
+          box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+          border-radius: 8px;
+          overflow: hidden;
         }
-        th {
-          background-color: #16a34a;
+        .items-table th {
+          background: #16a34a;
           color: white;
-          padding: 12px;
+          padding: 16px 12px;
           text-align: left;
           font-size: 14px;
+          font-weight: 600;
         }
-        td {
-          padding: 12px;
+        .items-table td {
+          padding: 16px 12px;
           border-bottom: 1px solid #e5e7eb;
           font-size: 14px;
+        }
+        .items-table tbody tr:nth-child(even) {
+          background: #f9fafb;
+        }
+        .items-table tbody tr:hover {
+          background: #f3f4f6;
         }
         .text-right {
           text-align: right;
@@ -106,297 +208,260 @@ export async function generateInvoicePDF(invoice: InvoiceData): Promise<Buffer> 
         .text-center {
           text-align: center;
         }
+        .font-medium {
+          font-weight: 500;
+        }
+        .font-semibold {
+          font-weight: 600;
+        }
         .totals {
+          margin-top: 32px;
           text-align: right;
-          margin-top: 20px;
         }
         .total-row {
-          margin-bottom: 8px;
-        }
-        .final-total {
-          font-size: 18px;
-          font-weight: bold;
-          border-top: 2px solid #e5e7eb;
-          padding-top: 12px;
-          margin-top: 12px;
-        }
-        .notes {
-          margin-top: 30px;
-          padding-top: 20px;
-          border-top: 1px solid #e5e7eb;
-        }
-      </style>
-    </head>
-    <body>
-      <div class="header">
-        <div>
-          <div class="company-name">Aim Best Mowing</div>
-          <div class="company-details">
-            Professional Lawn Care Services<br>
-            New Zealand<br>
-            Phone: 0800 467 856<br>
-            Email: info@aimbestmowing.co.nz
-          </div>
-        </div>
-        <div class="invoice-title">
-          <h1>INVOICE</h1>
-          <div class="invoice-details">
-            Invoice #: ${invoice.invoiceNumber}<br>
-            Issue Date: ${formatDate(new Date(invoice.issueDate))}<br>
-            Due Date: ${formatDate(new Date(invoice.dueDate))}
-            ${invoice.paidDate ? `<br>Paid Date: ${formatDate(new Date(invoice.paidDate))}` : ''}
-          </div>
-        </div>
-      </div>
-
-      <div class="bill-to">
-        <h3>Bill To:</h3>
-        <strong>${invoice.customer.name}</strong><br>
-        ${invoice.customer.address.street}<br>
-        ${invoice.customer.address.city}, ${invoice.customer.address.state} ${invoice.customer.address.postcode}<br>
-        ${invoice.customer.address.country}<br>
-        ${invoice.customer.email ? `Email: ${invoice.customer.email}<br>` : ''}
-        ${invoice.customer.phone ? `Phone: ${invoice.customer.phone}` : ''}
-      </div>
-
-      <table>
-        <thead>
-          <tr>
-            <th>Description</th>
-            <th class="text-center">Qty</th>
-            <th class="text-right">Rate</th>
-            <th class="text-right">Amount</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${invoice.items.map(item => `
-            <tr>
-              <td>${item.description}</td>
-              <td class="text-center">${item.quantity}</td>
-              <td class="text-right">${formatCurrency(item.rate)}</td>
-              <td class="text-right">${formatCurrency(item.amount)}</td>
-            </tr>
-          `).join('')}
-        </tbody>
-      </table>
-
-      <div class="totals">
-        <div class="total-row">Subtotal: ${formatCurrency(invoice.subtotal)}</div>
-        <div class="total-row">GST (15%): ${formatCurrency(invoice.gst)}</div>
-        <div class="total-row final-total">Total: ${formatCurrency(invoice.total)}</div>
-      </div>
-
-      ${invoice.notes ? `
-        <div class="notes">
-          <h3>Notes:</h3>
-          <p>${invoice.notes}</p>
-        </div>
-      ` : ''}
-
-      <div class="notes">
-        <h3>Payment Terms:</h3>
-        <p>Payment is due within 30 days of invoice date.<br>
-        Thank you for your business!</p>
-      </div>
-    </body>
-    </html>
-  `
-  
-  // For a production implementation, you would use puppeteer or similar:
-  // const browser = await puppeteer.launch()
-  // const page = await browser.newPage()
-  // await page.setContent(htmlContent)
-  // const pdfBuffer = await page.pdf({ format: 'A4' })
-  // await browser.close()
-  
-  // For now, we'll return a placeholder buffer with the HTML content
-  // This will need to be replaced with a proper PDF generation library
-  const buffer = Buffer.from(htmlContent, 'utf-8')
-  return buffer
-}
-
-// Browser-side PDF generation for print functionality
-export function printInvoice(invoice: InvoiceData): void {
-  const printWindow = window.open('', '_blank')
-  if (!printWindow) return
-
-  const htmlContent = `
-    <!DOCTYPE html>
-    <html>
-    <head>
-      <meta charset="utf-8">
-      <title>Invoice ${invoice.invoiceNumber}</title>
-      <style>
-        body {
-          font-family: Arial, sans-serif;
-          margin: 40px;
-          color: #111827;
-          line-height: 1.6;
-        }
-        .header {
           display: flex;
-          justify-content: space-between;
-          margin-bottom: 40px;
-        }
-        .company-name {
-          font-size: 24px;
-          font-weight: bold;
-          color: #16a34a;
+          justify-content: flex-end;
           margin-bottom: 8px;
-        }
-        .company-details {
           font-size: 14px;
-          color: #6b7280;
         }
-        .invoice-title {
+        .total-row > div:first-child {
+          min-width: 120px;
           text-align: right;
-        }
-        .invoice-title h1 {
-          font-size: 32px;
-          margin: 0 0 12px 0;
-        }
-        .invoice-details {
-          font-size: 14px;
+          margin-right: 32px;
           color: #4b5563;
         }
-        .bill-to {
-          margin: 30px 0;
-        }
-        .bill-to h3 {
-          font-size: 16px;
-          margin-bottom: 12px;
-        }
-        table {
-          width: 100%;
-          border-collapse: collapse;
-          margin: 30px 0;
-        }
-        th {
-          background-color: #16a34a;
-          color: white;
-          padding: 12px;
-          text-align: left;
-          font-size: 14px;
-        }
-        td {
-          padding: 12px;
-          border-bottom: 1px solid #e5e7eb;
-          font-size: 14px;
-        }
-        .text-right {
+        .total-row > div:last-child {
+          min-width: 100px;
           text-align: right;
-        }
-        .text-center {
-          text-align: center;
-        }
-        .totals {
-          text-align: right;
-          margin-top: 20px;
-        }
-        .total-row {
-          margin-bottom: 8px;
+          font-weight: 600;
+          color: #111827;
         }
         .final-total {
-          font-size: 18px;
-          font-weight: bold;
           border-top: 2px solid #e5e7eb;
-          padding-top: 12px;
-          margin-top: 12px;
+          padding-top: 16px;
+          margin-top: 16px;
+          font-size: 18px;
+          font-weight: 700;
+        }
+        .final-total > div:last-child {
+          color: #16a34a;
+          font-size: 20px;
         }
         .notes {
-          margin-top: 30px;
-          padding-top: 20px;
-          border-top: 1px solid #e5e7eb;
+          margin-top: 40px;
+          background: #fffbeb;
+          border: 1px solid #fbbf24;
+          border-radius: 8px;
+          padding: 20px;
+        }
+        .notes-title {
+          font-size: 16px;
+          font-weight: 600;
+          color: #92400e;
+          margin-bottom: 12px;
+        }
+        .notes-text {
+          color: #92400e;
+          font-size: 14px;
+          line-height: 1.5;
+        }
+        .payment-terms {
+          margin-top: 32px;
+          background: #dbeafe;
+          border: 1px solid #3b82f6;
+          border-radius: 8px;
+          padding: 20px;
+        }
+        .payment-terms-title {
+          font-size: 16px;
+          font-weight: 600;
+          color: #1e40af;
+          margin-bottom: 12px;
+        }
+        .payment-terms-text {
+          color: #1e40af;
+          font-size: 14px;
+          line-height: 1.6;
+        }
+        .status-watermark {
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%) rotate(-45deg);
+          font-size: 120px;
+          color: rgba(0, 0, 0, 0.05);
+          font-weight: bold;
+          z-index: -1;
+          pointer-events: none;
         }
         @media print {
           body {
-            margin: 20px;
+            padding: 20px;
+          }
+          .status-watermark {
+            opacity: 0.03;
           }
         }
       </style>
     </head>
     <body>
-      <div class="header">
-        <div>
-          <div class="company-name">Aim Best Mowing</div>
-          <div class="company-details">
-            Professional Lawn Care Services<br>
-            New Zealand<br>
-            Phone: 0800 467 856<br>
-            Email: info@aimbestmowing.co.nz
+      <div class="invoice-container">
+        ${invoice.status !== 'paid' ? `<div class="status-watermark">${invoice.status.toUpperCase()}</div>` : ''}
+        
+        <div class="header">
+          <div class="company-info">
+            <div class="company-logo">
+              <div class="logo-icon">ABM</div>
+              <div>
+                <h1 class="company-name">Aim Best Mowing</h1>
+                <p class="company-tagline">Professional Lawn Care Services</p>
+              </div>
+            </div>
+            <div class="company-details">
+              New Zealand<br>
+              Phone: 0800 467 856<br>
+              Email: info@aimbestmowing.co.nz
+            </div>
+          </div>
+          
+          <div class="invoice-title">
+            <h1>INVOICE</h1>
+            <div class="invoice-details">
+              <div>Invoice #: <span class="invoice-number">${invoice.invoiceNumber}</span></div>
+              <div>Issue Date: ${formatDate(new Date(invoice.issueDate))}</div>
+              <div>Due Date: ${formatDate(new Date(invoice.dueDate))}</div>
+              ${invoice.paidDate ? `<div>Paid Date: ${formatDate(new Date(invoice.paidDate))}</div>` : ''}
+            </div>
           </div>
         </div>
-        <div class="invoice-title">
-          <h1>INVOICE</h1>
-          <div class="invoice-details">
-            Invoice #: ${invoice.invoiceNumber}<br>
-            Issue Date: ${formatDate(new Date(invoice.issueDate))}<br>
-            Due Date: ${formatDate(new Date(invoice.dueDate))}
-            ${invoice.paidDate ? `<br>Paid Date: ${formatDate(new Date(invoice.paidDate))}` : ''}
+
+        <div class="bill-to">
+          <h3>Bill To:</h3>
+          <div class="customer-name">${invoice.customer.name}</div>
+          <div class="customer-details">
+            ${invoice.customer.address.street}<br>
+            ${invoice.customer.address.city}, ${invoice.customer.address.state} ${invoice.customer.address.postcode}<br>
+            ${invoice.customer.address.country}
+            ${invoice.customer.email ? `<br><br>Email: ${invoice.customer.email}` : ''}
+            ${invoice.customer.phone ? `<br>Phone: ${invoice.customer.phone}` : ''}
           </div>
         </div>
-      </div>
 
-      <div class="bill-to">
-        <h3>Bill To:</h3>
-        <strong>${invoice.customer.name}</strong><br>
-        ${invoice.customer.address.street}<br>
-        ${invoice.customer.address.city}, ${invoice.customer.address.state} ${invoice.customer.address.postcode}<br>
-        ${invoice.customer.address.country}<br>
-        ${invoice.customer.email ? `Email: ${invoice.customer.email}<br>` : ''}
-        ${invoice.customer.phone ? `Phone: ${invoice.customer.phone}` : ''}
-      </div>
-
-      <table>
-        <thead>
-          <tr>
-            <th>Description</th>
-            <th class="text-center">Qty</th>
-            <th class="text-right">Rate</th>
-            <th class="text-right">Amount</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${invoice.items.map(item => `
+        <table class="items-table">
+          <thead>
             <tr>
-              <td>${item.description}</td>
-              <td class="text-center">${item.quantity}</td>
-              <td class="text-right">${formatCurrency(item.rate)}</td>
-              <td class="text-right">${formatCurrency(item.amount)}</td>
+              <th>Description</th>
+              <th class="text-center">Qty</th>
+              <th class="text-right">Rate</th>
+              <th class="text-right">Amount</th>
             </tr>
-          `).join('')}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            ${invoice.items.map(item => `
+              <tr>
+                <td class="font-medium">${item.description}</td>
+                <td class="text-center">${item.quantity}</td>
+                <td class="text-right">${formatCurrency(item.rate)}</td>
+                <td class="text-right font-semibold">${formatCurrency(item.amount)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
 
-      <div class="totals">
-        <div class="total-row">Subtotal: ${formatCurrency(invoice.subtotal)}</div>
-        <div class="total-row">GST (15%): ${formatCurrency(invoice.gst)}</div>
-        <div class="total-row final-total">Total: ${formatCurrency(invoice.total)}</div>
-      </div>
-
-      ${invoice.notes ? `
-        <div class="notes">
-          <h3>Notes:</h3>
-          <p>${invoice.notes}</p>
+        <div class="totals">
+          <div class="total-row">
+            <div>Subtotal:</div>
+            <div>${formatCurrency(invoice.subtotal)}</div>
+          </div>
+          <div class="total-row">
+            <div>GST (15%):</div>
+            <div>${formatCurrency(invoice.gst)}</div>
+          </div>
+          <div class="total-row final-total">
+            <div>Total:</div>
+            <div>${formatCurrency(invoice.total)}</div>
+          </div>
         </div>
-      ` : ''}
 
-      <div class="notes">
-        <h3>Payment Terms:</h3>
-        <p>Payment is due within 30 days of invoice date.<br>
-        Thank you for your business!</p>
+        ${invoice.notes ? `
+          <div class="notes">
+            <div class="notes-title">Notes:</div>
+            <div class="notes-text">${invoice.notes}</div>
+          </div>
+        ` : ''}
+
+        <div class="payment-terms">
+          <div class="payment-terms-title">Payment Terms:</div>
+          <div class="payment-terms-text">
+            • Payment is due within 30 days of invoice date.<br>
+            • Please include the invoice number with your payment.<br>
+            • Thank you for choosing Aim Best Mowing!
+          </div>
+        </div>
       </div>
     </body>
     </html>
   `
-
-  printWindow.document.write(htmlContent)
-  printWindow.document.close()
   
-  printWindow.onload = () => {
-    setTimeout(() => {
-      printWindow.print()
-      printWindow.close()
-    }, 250)
+  let browser;
+  try {
+    // Get puppeteer dynamically
+    const puppeteerModule = await getPuppeteer()
+    if (!puppeteerModule) {
+      throw new Error('Puppeteer is not available on client side')
+    }
+    
+    // Get Chrome executable path
+    const executablePath = await getChromeExecutablePath()
+    
+    // Launch Puppeteer browser with installed Chrome
+    const launchOptions: any = {
+      headless: true,
+      args: [
+        '--no-sandbox',
+        '--disable-setuid-sandbox',
+        '--disable-dev-shm-usage',
+        '--disable-gpu',
+        '--no-first-run',
+        '--disable-extensions',
+        '--disable-background-timer-throttling',
+        '--disable-backgrounding-occluded-windows',
+        '--disable-renderer-backgrounding'
+      ]
+    }
+    
+    // Use installed Chrome if available
+    if (executablePath) {
+      launchOptions.executablePath = executablePath
+    }
+    
+    browser = await puppeteerModule.default.launch(launchOptions)
+    
+    const page = await browser.newPage()
+    
+    // Set the content and wait for it to load
+    await page.setContent(htmlContent, { waitUntil: 'networkidle0' })
+    
+    // Generate PDF
+    const pdfBuffer = await page.pdf({
+      format: 'A4',
+      printBackground: true,
+      margin: {
+        top: '0.5in',
+        right: '0.5in',
+        bottom: '0.5in',
+        left: '0.5in'
+      }
+    })
+    
+    return Buffer.from(pdfBuffer)
+    
+  } catch (error) {
+    console.error('Error generating PDF:', error)
+    throw error
+  } finally {
+    if (browser) {
+      await browser.close()
+    }
   }
 }
