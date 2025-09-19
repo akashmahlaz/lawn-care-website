@@ -113,11 +113,11 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
           </form>
 
           <div className="mt-6 pt-4 border-t border-gray-200">
-            <p className="text-xs text-gray-500 text-center">
+            {/* <p className="text-xs text-gray-500 text-center">
               Demo credentials:<br/>
               <strong>Email:</strong> admin@aimbestmowing.co.nz<br/>
               <strong>Password:</strong> admin123
-            </p>
+            </p> */}
           </div>
         </CardContent>
       </Card>
