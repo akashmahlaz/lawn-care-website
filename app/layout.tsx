@@ -5,9 +5,16 @@ import { Analytics } from '@vercel/analytics/next'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'v0 App',
-  description: 'Created with v0',
-  generator: 'v0.app',
+  title: 'Aim Best Mowing - Expert Lawn Care and Maintenance',
+  description: 'Professional lawn mowing, garden maintenance, hedge trimming, landscaping, and more in Invercargill and Southland. Reliable service with a satisfaction guarantee.',
+  generator: 'Akashdeep Singh',
+  applicationName: 'Aim Best Mowing',
+  keywords: ['Lawn Mowing', 'Garden Maintenance', 'Hedge Trimming', 'Landscaping', 'Gutter Cleaning', 'Rubbish Removal', 'Invercargill', 'Southland', 'New Zealand'],
+  authors: [{ name: 'Akashdeep Singh', url: 'https://akashdeep.dev' }],
+  colorScheme: 'light dark',
+  creator: 'Akashdeep Singh',
+  publisher: 'Akashdeep Singh',
+  metadataBase: new URL('https://aimbestmowing.com'),
 }
 
 export default function RootLayout({

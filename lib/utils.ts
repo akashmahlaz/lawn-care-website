@@ -1,6 +1,49 @@
-import { clsx, type ClassValue } from "clsx"
+import { type ClassValue, clsx } from "clsx"
 import { twMerge } from "tailwind-merge"
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
+}
+
+// Utility functions for formatting
+export function formatCurrency(amount: number): string {
+  return new Intl.NumberFormat('en-NZ', {
+    style: 'currency',
+    currency: 'NZD'
+  }).format(amount)
+}
+
+export function formatDate(date: Date): string {
+  return new Intl.DateTimeFormat('en-NZ', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric'
+  }).format(date)
+}
+
+// Invoice calculation functions
+export interface InvoiceItem {
+  id: string
+  description: string
+  quantity: number
+  rate: number
+  amount: number
+}
+
+export function calculateInvoiceSubtotal(items: InvoiceItem[]): number {
+  return items.reduce((sum, item) => sum + item.amount, 0)
+}
+
+export function calculateGST(subtotal: number, rate: number = 0.15): number {
+  return subtotal * rate
+}
+
+export function calculateInvoiceTotal(subtotal: number, gst: number): number {
+  return subtotal + gst
+}
+
+export function generateInvoiceNumber(): string {
+  const timestamp = Date.now()
+  const random = Math.floor(Math.random() * 1000).toString().padStart(3, '0')
+  return `INV-${timestamp.toString().slice(-6)}${random}`
 }

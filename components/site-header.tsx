@@ -25,6 +25,8 @@ const nav = [
       { href: "/services/gutter-cleaning", label: "Gutter Cleaning" },
     ],
   },
+  { href: "/customers", label: "Customers" },
+  { href: "/invoices", label: "Invoices" },
   { href: "/about", label: "About Us" },
   { href: "/contact", label: "Contact" },
 ]
@@ -34,7 +36,7 @@ export function SiteHeader() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [openDropdown, setOpenDropdown] = useState<string | null>(null)
   const dropdownRefs = useRef<{ [key: string]: HTMLDivElement | null }>({})
-  const dropdownTimeoutRef = useRef<NodeJS.Timeout>()
+  const dropdownTimeoutRef = useRef<NodeJS.Timeout | null>(null)
 
   // Check if a nav item is active
   const isActive = (item: any) => {
@@ -95,7 +97,9 @@ export function SiteHeader() {
               <div
                 key={item.label}
                 className="relative group"
-                ref={(el) => (dropdownRefs.current[item.label] = el)}
+                ref={(el) => {
+                  dropdownRefs.current[item.label] = el
+                }}
                 onMouseEnter={() => handleDropdownHover(item.label)}
                 onMouseLeave={handleDropdownLeave}
               >
