@@ -1,0 +1,325 @@
+"use client"
+
+import { useState, useEffect } from "react"
+import Link from "next/link"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Users, FileText, Settings, BarChart3, Calendar, DollarSign, LogOut } from "lucide-react"
+import { LoginForm } from "@/components/login-form"
+
+function AdminDashboard() {
+  const [isAuthenticated, setIsAuthenticated] = useState(false)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    // Check if user is already authenticated
+    checkAuth()
+  }, [])
+
+  const checkAuth = async () => {
+    try {
+      const response = await fetch('/api/auth/check')
+      if (response.ok) {
+        setIsAuthenticated(true)
+      }
+    } catch (error) {
+      console.error('Auth check failed:', error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleLoginSuccess = () => {
+    setIsAuthenticated(true)
+  }
+
+  const handleLogout = async () => {
+    try {
+      await fetch('/api/auth/login', { method: 'DELETE' })
+      setIsAuthenticated(false)
+    } catch (error) {
+      console.error('Logout failed:', error)
+    }
+  }
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto"></div>
+          <p className="mt-4 text-gray-600">Loading...</p>
+        </div>
+      </div>
+    )
+  }
+
+  if (!isAuthenticated) {
+    return <LoginForm onSuccess={handleLoginSuccess} />
+  }
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <header className="bg-white border-b border-gray-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center py-6">
+            <div className="flex items-center">
+              <Link href="/" className="flex items-center gap-2">
+                <div className="h-8 w-8 rounded bg-green-600 flex items-center justify-center">
+                  <span className="text-white font-bold text-xs">ABM</span>
+                </div>
+                <span className="font-bold text-gray-900 text-lg">Aim Best Mowing</span>
+              </Link>
+              <span className="ml-4 text-sm text-gray-500">/ Admin Portal</span>
+            </div>
+            <Link href="/">
+              <Button variant="outline" size="sm">
+                Back to Website
+              </Button>
+            </Link>
+            <Button 
+              variant="outline" 
+              size="sm" 
+              onClick={handleLogout}
+              className="flex items-center gap-2"
+            >
+              <LogOut size={16} />
+              Logout
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-gray-900">Business Management Portal</h1>
+          <p className="mt-2 text-gray-600">Manage your lawn care business operations</p>
+        </div>
+
+        {/* Quick Stats */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center">
+                <div className="p-2 bg-blue-100 rounded-lg">
+                  <Users className="h-6 w-6 text-blue-600" />
+                </div>
+                <div className="ml-4">
+                  <p className="text-sm font-medium text-gray-600">Total Customers</p>
+                  <p className="text-2xl font-bold text-gray-900">-</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center">
+                <div className="p-2 bg-green-100 rounded-lg">
+                  <FileText className="h-6 w-6 text-green-600" />
+                </div>
+                <div className="ml-4">
+                  <p className="text-sm font-medium text-gray-600">Active Invoices</p>
+                  <p className="text-2xl font-bold text-gray-900">-</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center">
+                <div className="p-2 bg-yellow-100 rounded-lg">
+                  <DollarSign className="h-6 w-6 text-yellow-600" />
+                </div>
+                <div className="ml-4">
+                  <p className="text-sm font-medium text-gray-600">Monthly Revenue</p>
+                  <p className="text-2xl font-bold text-gray-900">-</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center">
+                <div className="p-2 bg-purple-100 rounded-lg">
+                  <Calendar className="h-6 w-6 text-purple-600" />
+                </div>
+                <div className="ml-4">
+                  <p className="text-sm font-medium text-gray-600">This Month Jobs</p>
+                  <p className="text-2xl font-bold text-gray-900">-</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Management Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {/* Customer Management */}
+          <Card className="hover:shadow-lg transition-shadow duration-200">
+            <CardHeader>
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-blue-100 rounded-lg">
+                  <Users className="h-6 w-6 text-blue-600" />
+                </div>
+                <div>
+                  <CardTitle className="text-lg">Customer Management</CardTitle>
+                  <CardDescription>Manage customer information and contacts</CardDescription>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                <Link href="/customers">
+                  <Button className="w-full" variant="default">
+                    View All Customers
+                  </Button>
+                </Link>
+                <Link href="/customers/new">
+                  <Button className="w-full" variant="outline">
+                    Add New Customer
+                  </Button>
+                </Link>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Invoice Management */}
+          <Card className="hover:shadow-lg transition-shadow duration-200">
+            <CardHeader>
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-green-100 rounded-lg">
+                  <FileText className="h-6 w-6 text-green-600" />
+                </div>
+                <div>
+                  <CardTitle className="text-lg">Invoice Management</CardTitle>
+                  <CardDescription>Create and manage invoices and billing</CardDescription>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                <Link href="/invoices">
+                  <Button className="w-full" variant="default">
+                    View All Invoices
+                  </Button>
+                </Link>
+                <Link href="/invoices/new">
+                  <Button className="w-full" variant="outline">
+                    Create New Invoice
+                  </Button>
+                </Link>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Business Analytics */}
+          <Card className="hover:shadow-lg transition-shadow duration-200">
+            <CardHeader>
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-purple-100 rounded-lg">
+                  <BarChart3 className="h-6 w-6 text-purple-600" />
+                </div>
+                <div>
+                  <CardTitle className="text-lg">Business Analytics</CardTitle>
+                  <CardDescription>Track performance and revenue insights</CardDescription>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                <Button className="w-full" variant="outline" disabled>
+                  Revenue Reports
+                </Button>
+                <Button className="w-full" variant="outline" disabled>
+                  Customer Analytics
+                </Button>
+              </div>
+              <p className="text-xs text-gray-500 mt-2">Coming soon</p>
+            </CardContent>
+          </Card>
+
+          {/* Service Scheduling */}
+          <Card className="hover:shadow-lg transition-shadow duration-200">
+            <CardHeader>
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-yellow-100 rounded-lg">
+                  <Calendar className="h-6 w-6 text-yellow-600" />
+                </div>
+                <div>
+                  <CardTitle className="text-lg">Service Scheduling</CardTitle>
+                  <CardDescription>Manage appointments and job scheduling</CardDescription>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                <Button className="w-full" variant="outline" disabled>
+                  View Schedule
+                </Button>
+                <Button className="w-full" variant="outline" disabled>
+                  Book New Job
+                </Button>
+              </div>
+              <p className="text-xs text-gray-500 mt-2">Coming soon</p>
+            </CardContent>
+          </Card>
+
+          {/* Settings */}
+          <Card className="hover:shadow-lg transition-shadow duration-200">
+            <CardHeader>
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-gray-100 rounded-lg">
+                  <Settings className="h-6 w-6 text-gray-600" />
+                </div>
+                <div>
+                  <CardTitle className="text-lg">Business Settings</CardTitle>
+                  <CardDescription>Configure business preferences and settings</CardDescription>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                <Button className="w-full" variant="outline" disabled>
+                  Company Details
+                </Button>
+                <Button className="w-full" variant="outline" disabled>
+                  Email Templates
+                </Button>
+              </div>
+              <p className="text-xs text-gray-500 mt-2">Coming soon</p>
+            </CardContent>
+          </Card>
+
+          {/* Quick Actions */}
+          <Card className="hover:shadow-lg transition-shadow duration-200">
+            <CardHeader>
+              <CardTitle className="text-lg">Quick Actions</CardTitle>
+              <CardDescription>Fast access to common tasks</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                <Link href="/invoices/new">
+                  <Button className="w-full" variant="default">
+                    Create Invoice
+                  </Button>
+                </Link>
+                <Link href="/customers/new">
+                  <Button className="w-full" variant="outline">
+                    Add Customer
+                  </Button>
+                </Link>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </main>
+    </div>
+  )
+}
+
+export default function AdminPage() {
+  return <AdminDashboard />
+}

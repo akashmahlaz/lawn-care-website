@@ -16,6 +16,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { InvoiceStatusBadge } from '@/components/invoice-status-badge'
+import { ProtectedLayout } from '@/components/protected-layout'
 
 interface Invoice {
   _id: string
@@ -83,13 +84,16 @@ export default function InvoicesPage() {
 
   if (loading) {
     return (
-      <div className="container mx-auto py-10 px-4">
-        <div className="text-center">Loading invoices...</div>
-      </div>
+      <ProtectedLayout>
+        <div className="container mx-auto py-10 px-4">
+          <div className="text-center">Loading invoices...</div>
+        </div>
+      </ProtectedLayout>
     )
   }
 
   return (
+    <ProtectedLayout>
     <div className="container mx-auto py-10 px-4">
       <div className="flex items-center justify-between mb-8">
         <div>
@@ -242,5 +246,6 @@ export default function InvoicesPage() {
         </CardContent>
       </Card>
     </div>
+    </ProtectedLayout>
   )
 }

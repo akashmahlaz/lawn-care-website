@@ -25,8 +25,6 @@ const nav = [
       { href: "/services/gutter-cleaning", label: "Gutter Cleaning" },
     ],
   },
-  { href: "/customers", label: "Customers" },
-  { href: "/invoices", label: "Invoices" },
   { href: "/about", label: "About Us" },
   { href: "/contact", label: "Contact" },
 ]

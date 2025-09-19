@@ -14,6 +14,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import { ProtectedLayout } from '@/components/protected-layout'
 
 interface Customer {
   _id: string
@@ -58,13 +59,16 @@ export default function CustomersPage() {
 
   if (loading) {
     return (
-      <div className="container mx-auto py-10 px-4">
-        <div className="text-center">Loading customers...</div>
-      </div>
+      <ProtectedLayout>
+        <div className="container mx-auto py-10 px-4">
+          <div className="text-center">Loading customers...</div>
+        </div>
+      </ProtectedLayout>
     )
   }
 
   return (
+    <ProtectedLayout>
     <div className="container mx-auto py-10 px-4">
       <div className="flex items-center justify-between mb-8">
         <div>
@@ -187,5 +191,6 @@ export default function CustomersPage() {
         </CardContent>
       </Card>
     </div>
+    </ProtectedLayout>
   )
 }

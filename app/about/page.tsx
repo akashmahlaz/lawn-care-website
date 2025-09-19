@@ -81,6 +81,18 @@ export default function AboutPage() {
           </div>
         </section> */}
         <Testimonials/>
+        
+        {/* Discrete Admin Access */}
+        <div className="mt-16 text-center">
+          <p className="text-xs text-slate-400 mb-2">Business Management</p>
+          <a 
+            href="/admin" 
+            className="text-xs text-slate-400 hover:text-slate-600 transition-colors"
+            title="Admin Portal"
+          >
+            Portal
+          </a>
+        </div>
       </section>
       <SiteFooter />
     </main>
