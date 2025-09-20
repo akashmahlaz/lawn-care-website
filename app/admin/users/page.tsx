@@ -143,23 +143,23 @@ export default function UsersPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <header className="bg-white border-b border-gray-200">
+      <header className="bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-lg">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center py-6">
             <div className="flex items-center gap-4">
               <Link href="/admin">
-                <Button variant="outline" size="sm">
+                <Button variant="outline" size="sm" className="bg-white/10 border-white/30 text-white hover:bg-white/20">
                   <ArrowLeft className="mr-2 h-4 w-4" />
                   Back to Admin
                 </Button>
               </Link>
               <div className="flex items-center gap-3">
-                <div className="p-2 bg-blue-100 rounded-lg">
-                  <Users className="h-6 w-6 text-blue-600" />
+                <div className="p-3 bg-white/20 rounded-full">
+                  <Users className="h-6 w-6 text-white" />
                 </div>
                 <div>
-                  <h1 className="text-3xl font-bold text-gray-900">User Management</h1>
-                  <p className="text-gray-600 mt-1">Manage user accounts and permissions</p>
+                  <h1 className="text-3xl font-bold text-white">User Management</h1>
+                  <p className="text-blue-100 mt-1">Manage user accounts and permissions</p>
                 </div>
               </div>
             </div>
@@ -170,57 +170,57 @@ export default function UsersPage() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Statistics Cards */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-          <Card>
+          <Card className="border-2 hover:shadow-lg transition-shadow">
             <CardContent className="p-6">
-              <div className="flex items-center">
-                <div className="p-2 bg-blue-100 rounded-lg">
-                  <Users className="h-6 w-6 text-blue-600" />
-                </div>
-                <div className="ml-4">
+              <div className="flex items-center justify-between">
+                <div>
                   <p className="text-sm font-medium text-gray-600">Total Users</p>
                   <p className="text-2xl font-bold text-gray-900">{stats.total}</p>
                 </div>
+                <div className="p-3 bg-blue-100 rounded-full">
+                  <Users className="h-6 w-6 text-blue-600" />
+                </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="border-2 hover:shadow-lg transition-shadow">
             <CardContent className="p-6">
-              <div className="flex items-center">
-                <div className="p-2 bg-red-100 rounded-lg">
-                  <Crown className="h-6 w-6 text-red-600" />
-                </div>
-                <div className="ml-4">
+              <div className="flex items-center justify-between">
+                <div>
                   <p className="text-sm font-medium text-gray-600">Administrators</p>
                   <p className="text-2xl font-bold text-gray-900">{stats.admins}</p>
                 </div>
+                <div className="p-3 bg-red-100 rounded-full">
+                  <Crown className="h-6 w-6 text-red-600" />
+                </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="border-2 hover:shadow-lg transition-shadow">
             <CardContent className="p-6">
-              <div className="flex items-center">
-                <div className="p-2 bg-green-100 rounded-lg">
-                  <UserCheck className="h-6 w-6 text-green-600" />
-                </div>
-                <div className="ml-4">
+              <div className="flex items-center justify-between">
+                <div>
                   <p className="text-sm font-medium text-gray-600">Active Users</p>
                   <p className="text-2xl font-bold text-gray-900">{stats.activeUsers}</p>
                 </div>
+                <div className="p-3 bg-green-100 rounded-full">
+                  <UserCheck className="h-6 w-6 text-green-600" />
+                </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="border-2 hover:shadow-lg transition-shadow">
             <CardContent className="p-6">
-              <div className="flex items-center">
-                <div className="p-2 bg-purple-100 rounded-lg">
-                  <Calendar className="h-6 w-6 text-purple-600" />
-                </div>
-                <div className="ml-4">
+              <div className="flex items-center justify-between">
+                <div>
                   <p className="text-sm font-medium text-gray-600">New This Week</p>
                   <p className="text-2xl font-bold text-gray-900">{stats.recentUsers}</p>
+                </div>
+                <div className="p-3 bg-purple-100 rounded-full">
+                  <Calendar className="h-6 w-6 text-purple-600" />
                 </div>
               </div>
             </CardContent>
@@ -228,14 +228,14 @@ export default function UsersPage() {
         </div>
 
         {/* Filters and Search */}
-        <Card className="mb-6">
-          <CardHeader>
+        <Card className="mb-6 border-2">
+          <CardHeader className="bg-gradient-to-r from-gray-50 to-gray-100">
             <CardTitle className="flex items-center gap-2">
               <Filter className="h-5 w-5" />
               Filters & Search
             </CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-6">
             <div className="flex flex-col md:flex-row gap-4">
               <div className="flex-1">
                 <div className="relative">
@@ -252,7 +252,7 @@ export default function UsersPage() {
                 <select
                   value={roleFilter}
                   onChange={(e) => setRoleFilter(e.target.value as 'all' | 'admin' | 'user')}
-                  className="px-3 py-2 border border-gray-300 rounded-md bg-white min-w-[120px]"
+                  className="px-4 py-2 border border-gray-300 rounded-lg bg-white min-w-[140px] focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                 >
                   <option value="all">All Roles</option>
                   <option value="admin">Admin</option>
@@ -261,7 +261,7 @@ export default function UsersPage() {
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value as 'all' | 'active' | 'inactive')}
-                  className="px-3 py-2 border border-gray-300 rounded-md bg-white min-w-[120px]"
+                  className="px-4 py-2 border border-gray-300 rounded-lg bg-white min-w-[140px] focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                 >
                   <option value="all">All Status</option>
                   <option value="active">Active</option>
@@ -273,15 +273,15 @@ export default function UsersPage() {
         </Card>
 
         {/* Users Table */}
-        <Card>
-          <CardHeader>
+        <Card className="border-2">
+          <CardHeader className="bg-gradient-to-r from-blue-50 to-blue-100">
             <CardTitle className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Users className="h-5 w-5" />
                 Users ({filteredUsers.length} of {users.length})
               </div>
               {filteredUsers.length !== users.length && (
-                <Badge variant="outline">
+                <Badge variant="outline" className="bg-blue-100 text-blue-800 border-blue-200">
                   Filtered: {filteredUsers.length}/{users.length}
                 </Badge>
               )}

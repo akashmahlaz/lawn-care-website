@@ -74,24 +74,28 @@ function AdminDashboard() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <header className="bg-white border-b border-gray-200">
+      <header className="bg-gradient-to-r from-green-600 to-green-700 text-white shadow-lg">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center py-6">
             <div className="flex items-center">
-              <Link href="/" className="flex items-center gap-2">
-                <div className="h-8 w-8 rounded bg-green-600 flex items-center justify-center">
-                  <span className="text-white font-bold text-xs">ABM</span>
+              <Link href="/" className="flex items-center gap-3">
+                <div className="h-10 w-10 rounded-lg bg-white/20 flex items-center justify-center">
+                  <span className="text-white font-bold">ABM</span>
                 </div>
-                <span className="font-bold text-gray-900 text-lg">Aim Best Mowing</span>
+                <div>
+                  <span className="font-bold text-white text-xl">Aim Best Mowing</span>
+                  <div className="text-green-100 text-sm">Admin Portal</div>
+                </div>
               </Link>
-              <span className="ml-4 text-sm text-gray-500">/ Admin Portal</span>
             </div>
-            <Link href="/">
-              <Button variant="outline" size="sm">
-                Back to Website
-              </Button>
-            </Link>
-            <SignOut />
+            <div className="flex items-center gap-3">
+              <Link href="/">
+                <Button variant="outline" size="sm" className="bg-white/10 border-white/30 text-white hover:bg-white/20">
+                  Back to Website
+                </Button>
+              </Link>
+              <SignOut />
+            </div>
           </div>
         </div>
       </header>
@@ -99,63 +103,69 @@ function AdminDashboard() {
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">Business Management Portal</h1>
-          <p className="mt-2 text-gray-600">Manage your lawn care business operations</p>
+          <div className="bg-white p-6 rounded-lg shadow-sm border">
+            <h1 className="text-3xl font-bold text-gray-900">Business Management Portal</h1>
+            <p className="mt-2 text-gray-600">Manage your lawn care business operations efficiently</p>
+            <div className="mt-4 flex items-center gap-2 text-sm text-gray-500">
+              <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+              <span>Welcome back, {session?.user?.name}</span>
+            </div>
+          </div>
         </div>
 
         {/* Quick Stats */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-          <Card>
+          <Card className="border-2 hover:shadow-lg transition-shadow">
             <CardContent className="p-6">
-              <div className="flex items-center">
-                <div className="p-2 bg-blue-100 rounded-lg">
-                  <Users className="h-6 w-6 text-blue-600" />
-                </div>
-                <div className="ml-4">
+              <div className="flex items-center justify-between">
+                <div>
                   <p className="text-sm font-medium text-gray-600">Total Customers</p>
                   <p className="text-2xl font-bold text-gray-900">-</p>
                 </div>
+                <div className="p-3 bg-blue-100 rounded-full">
+                  <Users className="h-6 w-6 text-blue-600" />
+                </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="border-2 hover:shadow-lg transition-shadow">
             <CardContent className="p-6">
-              <div className="flex items-center">
-                <div className="p-2 bg-green-100 rounded-lg">
-                  <FileText className="h-6 w-6 text-green-600" />
-                </div>
-                <div className="ml-4">
+              <div className="flex items-center justify-between">
+                <div>
                   <p className="text-sm font-medium text-gray-600">Active Invoices</p>
                   <p className="text-2xl font-bold text-gray-900">-</p>
                 </div>
+                <div className="p-3 bg-green-100 rounded-full">
+                  <FileText className="h-6 w-6 text-green-600" />
+                </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="border-2 hover:shadow-lg transition-shadow">
             <CardContent className="p-6">
-              <div className="flex items-center">
-                <div className="p-2 bg-yellow-100 rounded-lg">
-                  <DollarSign className="h-6 w-6 text-yellow-600" />
-                </div>
-                <div className="ml-4">
+              <div className="flex items-center justify-between">
+                <div>
                   <p className="text-sm font-medium text-gray-600">Monthly Revenue</p>
                   <p className="text-2xl font-bold text-gray-900">-</p>
                 </div>
+                <div className="p-3 bg-yellow-100 rounded-full">
+                  <DollarSign className="h-6 w-6 text-yellow-600" />
+                </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="border-2 hover:shadow-lg transition-shadow">
             <CardContent className="p-6">
-              <div className="flex items-center">
-                <div className="p-2 bg-purple-100 rounded-lg">
-                  <Calendar className="h-6 w-6 text-purple-600" />
-                </div>
-                <div className="ml-4">
+              <div className="flex items-center justify-between">
+                <div>
                   <p className="text-sm font-medium text-gray-600">This Month Jobs</p>
                   <p className="text-2xl font-bold text-gray-900">-</p>
+                </div>
+                <div className="p-3 bg-purple-100 rounded-full">
+                  <Calendar className="h-6 w-6 text-purple-600" />
                 </div>
               </div>
             </CardContent>
@@ -165,10 +175,10 @@ function AdminDashboard() {
         {/* Management Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {/* Customer Management */}
-          <Card className="hover:shadow-lg transition-shadow duration-200">
-            <CardHeader>
+          <Card className="border-2 hover:shadow-lg transition-shadow duration-200">
+            <CardHeader className="bg-gradient-to-r from-blue-50 to-blue-100">
               <div className="flex items-center gap-3">
-                <div className="p-2 bg-blue-100 rounded-lg">
+                <div className="p-3 bg-blue-100 rounded-full">
                   <Users className="h-6 w-6 text-blue-600" />
                 </div>
                 <div>
@@ -177,7 +187,7 @@ function AdminDashboard() {
                 </div>
               </div>
             </CardHeader>
-            <CardContent>
+            <CardContent className="p-6">
               <div className="space-y-3">
                 <Link href="/customers">
                   <Button className="w-full bg-green-600 hover:bg-green-700" variant="default">

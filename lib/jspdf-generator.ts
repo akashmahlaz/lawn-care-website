@@ -40,82 +40,106 @@ export const generateInvoicePDFWithJsPDF = (invoice: Invoice): void => {
     const doc = new jsPDF()
     
     // Colors
-    const primaryColor = '#16a34a' // Green
-    const textColor = '#374151'
-    const lightGray = '#f3f4f6'
+    const primaryColor = [22, 163, 74] // Green RGB
+    const textColor = [55, 65, 81] // Gray RGB
+    const lightGray = [243, 244, 246] // Light gray RGB
     
-    // Header
-    doc.setFillColor(primaryColor)
-    doc.rect(0, 0, 210, 40, 'F')
+    // Header with gradient effect
+    doc.setFillColor(...primaryColor)
+    doc.rect(0, 0, 210, 50, 'F')
+    
+    // White border
+    doc.setDrawColor(255, 255, 255)
+    doc.setLineWidth(0.5)
+    doc.rect(0.5, 0.5, 209, 49, 'S')
+    
+    // Company logo area
+    doc.setFillColor(255, 255, 255, 0.2)
+    doc.circle(30, 25, 12, 'F')
+    doc.setTextColor(255, 255, 255)
+    doc.setFontSize(12)
+    doc.setFont('helvetica', 'bold')
+    doc.text('ABM', 25, 29)
     
     // Company name
     doc.setTextColor(255, 255, 255)
-    doc.setFontSize(24)
+    doc.setFontSize(22)
     doc.setFont('helvetica', 'bold')
-    doc.text('Aim Best Mowing', 20, 25)
+    doc.text('Aim Best Mowing', 50, 25)
     
     // Company tagline
-    doc.setFontSize(10)
+    doc.setFontSize(9)
     doc.setFont('helvetica', 'normal')
-    doc.text('Professional Lawn Care Services', 20, 32)
+    doc.text('Professional Lawn Care Services', 50, 32)
+    
+    // Contact info
+    doc.setFontSize(8)
+    doc.text('Phone: 0800 467 856 | Email: info@aimbestmowing.co.nz', 50, 38)
+    
+    // Invoice title and details
+    doc.setTextColor(255, 255, 255)
+    doc.setFontSize(28)
+    doc.setFont('helvetica', 'bold')
+    doc.text('INVOICE', 150, 20)
+    
+    // Invoice details box
+    doc.setFillColor(255, 255, 255, 0.15)
+    doc.rect(150, 25, 55, 20, 'F')
+    
+    doc.setFontSize(9)
+    doc.setFont('helvetica', 'bold')
+    doc.text(`# ${invoice.invoiceNumber}`, 155, 30)
+    
+    doc.setFont('helvetica', 'normal')
+    doc.text(`Issue: ${new Date(invoice.issueDate).toLocaleDateString('en-NZ')}`, 155, 35)
+    doc.text(`Due: ${new Date(invoice.dueDate).toLocaleDateString('en-NZ')}`, 155, 40)
+    
+    let yPos = 65
     
     // Reset text color
-    doc.setTextColor(textColor)
+    doc.setTextColor(...textColor)
     
-    // Invoice title
-    doc.setFontSize(20)
+    // Bill To section with background
+    doc.setFillColor(...lightGray)
+    doc.rect(20, yPos - 5, 170, 35, 'F')
+    
+    doc.setFontSize(12)
     doc.setFont('helvetica', 'bold')
-    doc.text('INVOICE', 160, 25)
+    doc.text('Bill To:', 25, yPos)
     
-    // Invoice details
-    doc.setFontSize(10)
-    doc.setFont('helvetica', 'normal')
-    doc.text(`Invoice #: ${invoice.invoiceNumber}`, 160, 32)
-    doc.text(`Issue Date: ${new Date(invoice.issueDate).toLocaleDateString('en-NZ')}`, 160, 37)
-    doc.text(`Due Date: ${new Date(invoice.dueDate).toLocaleDateString('en-NZ')}`, 160, 42)
-    
-    let yPos = 60
-    
-    // Bill To section
-    doc.setFontSize(14)
-    doc.setFont('helvetica', 'bold')
-    doc.text('Bill To:', 20, yPos)
-    
-    yPos += 10
+    yPos += 8
     doc.setFontSize(11)
     doc.setFont('helvetica', 'bold')
-    doc.text(invoice.customer.name, 20, yPos)
+    doc.text(invoice.customer.name, 25, yPos)
     
     yPos += 6
     doc.setFont('helvetica', 'normal')
-    doc.text(invoice.customer.address.street, 20, yPos)
+    doc.setFontSize(9)
+    doc.text(invoice.customer.address.street, 25, yPos)
     
-    yPos += 6
-    doc.text(`${invoice.customer.address.city}, ${invoice.customer.address.state}`, 20, yPos)
+    yPos += 4
+    doc.text(`${invoice.customer.address.city}, ${invoice.customer.address.state}`, 25, yPos)
     
-    yPos += 6
-    doc.text(invoice.customer.address.postcode, 20, yPos)
-    
-    yPos += 6
-    doc.text(invoice.customer.address.country, 20, yPos)
+    yPos += 4
+    doc.text(`${invoice.customer.address.postcode}, ${invoice.customer.address.country}`, 25, yPos)
     
     if (invoice.customer.email) {
-      yPos += 6
-      doc.text(`Email: ${invoice.customer.email}`, 20, yPos)
+      yPos += 4
+      doc.text(`Email: ${invoice.customer.email}`, 25, yPos)
     }
     
     if (invoice.customer.phone) {
-      yPos += 6
-      doc.text(`Phone: ${invoice.customer.phone}`, 20, yPos)
+      yPos += 4
+      doc.text(`Phone: ${invoice.customer.phone}`, 25, yPos)
     }
     
-    yPos += 20
+    yPos += 25
     
     // Items table header
-    doc.setFillColor(lightGray)
-    doc.rect(20, yPos - 5, 170, 10, 'F')
+    doc.setFillColor(...primaryColor)
+    doc.rect(20, yPos - 5, 170, 12, 'F')
     
-    doc.setTextColor(textColor)
+    doc.setTextColor(255, 255, 255)
     doc.setFontSize(10)
     doc.setFont('helvetica', 'bold')
     doc.text('Description', 25, yPos)
@@ -128,33 +152,41 @@ export const generateInvoicePDFWithJsPDF = (invoice: Invoice): void => {
     // Items
     doc.setFont('helvetica', 'normal')
     invoice.items.forEach((item, index) => {
-      if (yPos > 250) {
+      if (yPos > 220) {
         doc.addPage()
-        yPos = 20
+        yPos = 30
       }
       
       // Alternating row colors
       if (index % 2 === 0) {
         doc.setFillColor(255, 255, 255)
       } else {
-        doc.setFillColor(248, 250, 252)
+        doc.setFillColor(249, 250, 251)
       }
       doc.rect(20, yPos - 5, 170, 10, 'F')
       
-      doc.setTextColor(textColor)
+      doc.setTextColor(...textColor)
       doc.setFontSize(9)
-      doc.text(item.description, 25, yPos)
+      
+      // Wrap long descriptions
+      const descLines = doc.splitTextToSize(item.description, 85)
+      doc.text(descLines, 25, yPos)
+      
       doc.text(item.quantity.toString(), 120, yPos)
       doc.text(`$${item.rate.toFixed(2)}`, 140, yPos)
       doc.text(`$${item.amount.toFixed(2)}`, 170, yPos)
       
-      yPos += 10
+      yPos += Math.max(10, descLines.length * 4)
     })
     
-    yPos += 10
+    yPos += 15
     
-    // Totals
+    // Totals section with background
+    doc.setFillColor(...lightGray)
+    doc.rect(20, yPos - 5, 170, 25, 'F')
+    
     const totalsX = 140
+    doc.setTextColor(...textColor)
     doc.setFontSize(10)
     doc.setFont('helvetica', 'normal')
     doc.text('Subtotal:', totalsX, yPos)
@@ -166,7 +198,10 @@ export const generateInvoicePDFWithJsPDF = (invoice: Invoice): void => {
     
     yPos += 8
     doc.setFont('helvetica', 'bold')
-    doc.setFontSize(12)
+    doc.setFontSize(14)
+    doc.setFillColor(...primaryColor)
+    doc.setTextColor(255, 255, 255)
+    doc.rect(totalsX - 5, yPos - 8, 75, 8, 'F')
     doc.text('Total:', totalsX, yPos)
     doc.text(`$${invoice.total.toFixed(2)}`, 170, yPos)
     

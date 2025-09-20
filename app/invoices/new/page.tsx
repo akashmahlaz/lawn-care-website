@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { ArrowLeft, Plus, Trash2, Save } from 'lucide-react'
+import { ArrowLeft, Plus, Trash2, Save, User, Calendar, DollarSign, FileText } from 'lucide-react'
 import { formatCurrency, InvoiceItem as IInvoiceItem, generateInvoiceNumber, calculateInvoiceSubtotal, calculateGST, calculateInvoiceTotal } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -167,29 +167,33 @@ export default function NewInvoicePage() {
   return (
     <div className="container mx-auto py-10 px-4 max-w-6xl">
       {/* Header */}
-      <div className="flex items-center justify-between mb-8">
-        <div className="flex items-center space-x-4">
-          <Link href="/invoices">
-            <Button variant="ghost" size="sm">
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Back to Invoices
-            </Button>
-          </Link>
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900">Create New Invoice</h1>
-            <p className="text-gray-600 mt-2">Invoice #{invoiceNumber}</p>
+      <div className="bg-gradient-to-r from-green-600 to-green-700 text-white p-6 rounded-lg mb-8">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center space-x-4">
+            <Link href="/invoices">
+              <Button variant="ghost" size="sm" className="text-white hover:bg-white/20">
+                <ArrowLeft className="w-4 h-4 mr-2" />
+                Back to Invoices
+              </Button>
+            </Link>
+            <div>
+              <h1 className="text-3xl font-bold text-white">Create New Invoice</h1>
+              <div className="flex items-center gap-2 mt-2">
+                <FileText className="w-4 h-4" />
+                <span className="text-green-100">Invoice #{invoiceNumber}</span>
+              </div>
+            </div>
           </div>
-        </div>
-        
-        <div className="flex items-center space-x-2">
           
-          <Button variant="outline" onClick={() => router.push('/invoices')}>
-            Cancel
-          </Button>
-          <Button onClick={handleSave} className="bg-green-600 hover:bg-green-700" disabled={loading}>
-            <Save className="w-4 h-4 mr-2" />
-            {loading ? 'Saving...' : 'Save Invoice'}
-          </Button>
+          <div className="flex items-center space-x-2">
+            <Button variant="outline" onClick={() => router.push('/invoices')} className="bg-white/10 border-white/30 text-white hover:bg-white/20">
+              Cancel
+            </Button>
+            <Button onClick={handleSave} className="bg-white text-green-600 hover:bg-gray-100" disabled={loading}>
+              <Save className="w-4 h-4 mr-2" />
+              {loading ? 'Saving...' : 'Save Invoice'}
+            </Button>
+          </div>
         </div>
       </div>
 
@@ -197,24 +201,30 @@ export default function NewInvoicePage() {
         {/* Main Form */}
         <div className="lg:col-span-2 space-y-6">
           {/* Invoice Details */}
-         
-          <Card>
-            <CardHeader>
-              <CardTitle>Invoice Details</CardTitle>
+          <Card className="border-2">
+            <CardHeader className="bg-gradient-to-r from-gray-50 to-gray-100">
+              <CardTitle className="flex items-center gap-2">
+                <User className="w-5 h-5" />
+                Invoice Details
+              </CardTitle>
             </CardHeader>
-           
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                 <Link href={'/customers/new'}><Button className='bg-green-600 hover:bg-green-700'>Add New Customer</Button></Link>
-                <div>
-                    
-                  <Label htmlFor="customer">Customer *</Label>
-
+            <CardContent className="space-y-6 p-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="md:col-span-2">
+                  <div className="flex items-center justify-between mb-4">
+                    <Label htmlFor="customer" className="text-base font-semibold">Customer *</Label>
+                    <Link href={'/customers/new'}>
+                      <Button size="sm" className='bg-green-600 hover:bg-green-700'>
+                        <User className="w-4 h-4 mr-2" />
+                        Add New Customer
+                      </Button>
+                    </Link>
+                  </div>
                   <select
                     id="customer"
                     value={selectedCustomerId}
                     onChange={(e) => setSelectedCustomerId(e.target.value)}
-                    className="w-full mt-1 px-3 py-2 border border-gray-300 rounded-md bg-white"
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-green-500 focus:border-green-500"
                     required
                   >
                     <option value="">Select a customer</option>
@@ -225,33 +235,42 @@ export default function NewInvoicePage() {
                     ))}
                   </select>
                 </div>
+                
                 <div>
-                  <Label htmlFor="invoiceNumber">Invoice Number</Label>
+                  <Label htmlFor="invoiceNumber" className="text-base font-semibold">Invoice Number</Label>
                   <Input
                     id="invoiceNumber"
                     value={invoiceNumber}
                     disabled
-                    className="mt-1"
+                    className="mt-2 bg-gray-50"
                   />
                 </div>
+                
                 <div>
-                  <Label htmlFor="issueDate">Issue Date</Label>
+                  <Label htmlFor="issueDate" className="text-base font-semibold flex items-center gap-2">
+                    <Calendar className="w-4 h-4" />
+                    Issue Date
+                  </Label>
                   <Input
                     id="issueDate"
                     type="date"
                     value={issueDate}
                     onChange={(e) => setIssueDate(e.target.value)}
-                    className="mt-1"
+                    className="mt-2"
                   />
                 </div>
+                
                 <div>
-                  <Label htmlFor="dueDate">Due Date</Label>
+                  <Label htmlFor="dueDate" className="text-base font-semibold flex items-center gap-2">
+                    <Calendar className="w-4 h-4" />
+                    Due Date
+                  </Label>
                   <Input
                     id="dueDate"
                     type="date"
                     value={dueDate}
                     onChange={(e) => setDueDate(e.target.value)}
-                    className="mt-1"
+                    className="mt-2"
                   />
                 </div>
               </div>
@@ -259,11 +278,14 @@ export default function NewInvoicePage() {
           </Card>
 
           {/* Items */}
-          <Card>
-            <CardHeader>
+          <Card className="border-2">
+            <CardHeader className="bg-gradient-to-r from-gray-50 to-gray-100">
               <div className="flex items-center justify-between">
-                <CardTitle>Invoice Items</CardTitle>
-                <Button onClick={addItem} size="sm" variant="outline">
+                <CardTitle className="flex items-center gap-2">
+                  <DollarSign className="w-5 h-5" />
+                  Invoice Items
+                </CardTitle>
+                <Button onClick={addItem} size="sm" className="bg-green-600 hover:bg-green-700">
                   <Plus className="w-4 h-4 mr-2" />
                   Add Item
                 </Button>
@@ -348,16 +370,19 @@ export default function NewInvoicePage() {
           </Card>
 
           {/* Notes */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Notes</CardTitle>
+          <Card className="border-2">
+            <CardHeader className="bg-gradient-to-r from-gray-50 to-gray-100">
+              <CardTitle className="flex items-center gap-2">
+                <FileText className="w-5 h-5" />
+                Notes
+              </CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="p-6">
               <textarea
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Add any additional notes or payment terms..."
-                className="w-full h-24 px-3 py-2 border border-gray-300 rounded-md resize-none"
+                className="w-full h-32 px-4 py-3 border border-gray-300 rounded-lg resize-none focus:ring-2 focus:ring-green-500 focus:border-green-500"
               />
             </CardContent>
           </Card>
@@ -367,42 +392,56 @@ export default function NewInvoicePage() {
         <div className="space-y-6">
           {/* Customer Info */}
           {selectedCustomer && (
-            <Card>
-              <CardHeader>
-                <CardTitle>Bill To</CardTitle>
+            <Card className="border-2">
+              <CardHeader className="bg-gradient-to-r from-blue-50 to-blue-100">
+                <CardTitle className="flex items-center gap-2">
+                  <User className="w-5 h-5" />
+                  Bill To
+                </CardTitle>
               </CardHeader>
-              <CardContent>
-                <div className="text-sm space-y-1">
-                  <p className="font-medium">{selectedCustomer.name}</p>
-                  <p>{selectedCustomer.address.street}</p>
-                  <p>{selectedCustomer.address.city}, {selectedCustomer.address.state}</p>
-                  <p>{selectedCustomer.address.postcode}</p>
-                  <p>{selectedCustomer.address.country}</p>
-                  {selectedCustomer.email && <p className="mt-2">Email: {selectedCustomer.email}</p>}
-                  {selectedCustomer.phone && <p>Phone: {selectedCustomer.phone}</p>}
+              <CardContent className="p-6">
+                <div className="bg-blue-50 p-4 rounded-lg">
+                  <div className="text-sm space-y-2">
+                    <p className="font-semibold text-lg">{selectedCustomer.name}</p>
+                    <div className="space-y-1 text-gray-600">
+                      <p>{selectedCustomer.address.street}</p>
+                      <p>{selectedCustomer.address.city}, {selectedCustomer.address.state}</p>
+                      <p>{selectedCustomer.address.postcode}</p>
+                      <p>{selectedCustomer.address.country}</p>
+                    </div>
+                    <div className="pt-2 border-t border-blue-200 space-y-1">
+                      <p className="text-blue-700"><strong>Email:</strong> {selectedCustomer.email}</p>
+                      {selectedCustomer.phone && <p className="text-blue-700"><strong>Phone:</strong> {selectedCustomer.phone}</p>}
+                    </div>
+                  </div>
                 </div>
               </CardContent>
             </Card>
           )}
 
           {/* Invoice Summary */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Invoice Summary</CardTitle>
+          <Card className="border-2">
+            <CardHeader className="bg-gradient-to-r from-green-50 to-green-100">
+              <CardTitle className="flex items-center gap-2">
+                <DollarSign className="w-5 h-5" />
+                Invoice Summary
+              </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-2">
-              <div className="flex justify-between">
-                <span>Subtotal:</span>
-                <span>{formatCurrency(subtotal)}</span>
-              </div>
-              <div className="flex justify-between">
-                <span>GST (15%):</span>
-                <span>{formatCurrency(gst)}</span>
-              </div>
-              <div className="border-t pt-2">
-                <div className="flex justify-between font-bold text-lg">
-                  <span>Total:</span>
-                  <span>{formatCurrency(total)}</span>
+            <CardContent className="p-6">
+              <div className="space-y-4">
+                <div className="flex justify-between items-center py-2 border-b">
+                  <span className="text-gray-600">Subtotal:</span>
+                  <span className="font-medium">{formatCurrency(subtotal)}</span>
+                </div>
+                <div className="flex justify-between items-center py-2 border-b">
+                  <span className="text-gray-600">GST (15%):</span>
+                  <span className="font-medium">{formatCurrency(gst)}</span>
+                </div>
+                <div className="bg-green-50 p-4 rounded-lg">
+                  <div className="flex justify-between items-center">
+                    <span className="font-bold text-lg">Total:</span>
+                    <span className="font-bold text-xl text-green-600">{formatCurrency(total)}</span>
+                  </div>
                 </div>
               </div>
             </CardContent>
