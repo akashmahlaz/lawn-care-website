@@ -1,4 +1,6 @@
 // Common interfaces used across the application
+import { DefaultSession, DefaultUser } from "next-auth"
+import { DefaultJWT } from "next-auth/jwt"
 
 export interface Customer {
   _id: string
@@ -40,4 +42,24 @@ export interface Invoice {
   notes?: string
   createdAt: string
   updatedAt: string
+}
+
+// Extend NextAuth types
+declare module "next-auth" {
+  interface Session extends DefaultSession {
+    user: {
+      id: string
+      role: string
+    } & DefaultSession["user"]
+  }
+
+  interface User extends DefaultUser {
+    role: string
+  }
+}
+
+declare module "next-auth/jwt" {
+  interface JWT extends DefaultJWT {
+    role: string
+  }
 }

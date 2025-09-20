@@ -9,6 +9,8 @@ export interface IUser extends Document {
   role: 'admin' | 'user'
   isActive: boolean
   lastLogin?: Date
+  image?: string // For OAuth profile pictures
+  emailVerified?: Date // For NextAuth compatibility
   createdAt: Date
   updatedAt: Date
   comparePassword(candidatePassword: string): Promise<boolean>
@@ -111,7 +113,11 @@ const UserSchema = new Schema<IUser>({
   },
   password: {
     type: String,
-    required: [true, 'Password is required'],
+    required: function() {
+      // Password is only required for credentials-based users
+      // OAuth users will have a random password set
+      return true
+    },
     minlength: [6, 'Password must be at least 6 characters long']
   },
   name: {

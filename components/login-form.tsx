@@ -1,10 +1,11 @@
 "use client"
 
 import { useState } from 'react'
+import { signIn, getSession } from 'next-auth/react'
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Lock, Eye, EyeOff } from "lucide-react"
+import { Lock, Eye, EyeOff, Mail } from "lucide-react"
 
 interface LoginFormProps {
   onSuccess: () => void
@@ -16,6 +17,7 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [googleLoading, setGoogleLoading] = useState(false)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -23,25 +25,50 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
     setError('')
 
     try {
-      const response = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ email, password }),
+      const result = await signIn('credentials', {
+        email,
+        password,
+        redirect: false,
       })
 
-      const data = await response.json()
-
-      if (response.ok) {
-        onSuccess()
+      if (result?.error) {
+        setError('Invalid email or password')
       } else {
-        setError(data.error || 'Login failed')
+        // Check if user has admin access
+        const session = await getSession()
+        if (session?.user) {
+          onSuccess()
+        } else {
+          setError('Authentication failed')
+        }
       }
     } catch (error) {
       setError('Network error. Please try again.')
     } finally {
       setLoading(false)
+    }
+  }
+
+  const handleGoogleSignIn = async () => {
+    setGoogleLoading(true)
+    setError('')
+    
+    try {
+      const result = await signIn('google', {
+        redirect: false,
+        callbackUrl: '/admin'
+      })
+      
+      if (result?.error) {
+        setError('Google sign-in failed')
+      } else if (result?.url) {
+        // Redirect to admin panel
+        window.location.href = result.url
+      }
+    } catch (error) {
+      setError('Google sign-in error. Please try again.')
+    } finally {
+      setGoogleLoading(false)
     }
   }
 
@@ -106,11 +133,33 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
             <Button
               type="submit"
               className="w-full"
-              disabled={loading}
+              disabled={loading || googleLoading}
             >
               {loading ? 'Signing in...' : 'Sign In'}
             </Button>
           </form>
+
+          <div className="mt-4">
+            <div className="relative">
+              <div className="absolute inset-0 flex items-center">
+                <span className="w-full border-t" />
+              </div>
+              <div className="relative flex justify-center text-xs uppercase">
+                <span className="bg-white px-2 text-muted-foreground">Or continue with</span>
+              </div>
+            </div>
+            
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full mt-4 flex items-center gap-2"
+              onClick={handleGoogleSignIn}
+              disabled={loading || googleLoading}
+            >
+              <Mail className="w-4 h-4" />
+              {googleLoading ? 'Signing in...' : 'Sign in with Google'}
+            </Button>
+          </div>
 
           <div className="mt-6 pt-4 border-t border-gray-200">
             {/* <p className="text-xs text-gray-500 text-center">

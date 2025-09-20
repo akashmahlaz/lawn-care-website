@@ -1,48 +1,38 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { useSession, signOut } from "next-auth/react"
 import Link from "next/link"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Users, FileText, Settings, BarChart3, Calendar, DollarSign, LogOut } from "lucide-react"
+import { Users, FileText, Settings, BarChart3, Calendar, DollarSign, LogOut, BriefcaseBusiness, BookAIcon, GitGraph, UserCircle2, BookUser, BookPlus, Pen, PersonStanding, CircleDollarSign } from "lucide-react"
 import { LoginForm } from "@/components/login-form"
 
+
 function AdminDashboard() {
-  const [isAuthenticated, setIsAuthenticated] = useState(false)
+  const { data: session, status } = useSession()
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    // Check if user is already authenticated
-    checkAuth()
-  }, [])
-
-  const checkAuth = async () => {
-    try {
-      const response = await fetch('/api/auth/check')
-      if (response.ok) {
-        setIsAuthenticated(true)
-      }
-    } catch (error) {
-      console.error('Auth check failed:', error)
-    } finally {
+    if (status !== 'loading') {
       setLoading(false)
     }
-  }
+  }, [status])
 
   const handleLoginSuccess = () => {
-    setIsAuthenticated(true)
+    // This will trigger a session refresh
+    window.location.reload()
   }
 
   const handleLogout = async () => {
     try {
-      await fetch('/api/auth/login', { method: 'DELETE' })
-      setIsAuthenticated(false)
+      await signOut({ callbackUrl: '/admin' })
     } catch (error) {
       console.error('Logout failed:', error)
     }
   }
 
-  if (loading) {
+  if (loading || status === 'loading') {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
@@ -53,7 +43,7 @@ function AdminDashboard() {
     )
   }
 
-  if (!isAuthenticated) {
+  if (!session?.user) {
     return <LoginForm onSuccess={handleLoginSuccess} />
   }
   return (
@@ -221,7 +211,7 @@ function AdminDashboard() {
             <CardHeader>
               <div className="flex items-center gap-3">
                 <div className="p-2 bg-purple-100 rounded-lg">
-                  <BarChart3 className="h-6 w-6 text-purple-600" />
+                  <CircleDollarSign className="h-6 w-6 text-blue-600" />
                 </div>
                 <div>
                   <CardTitle className="text-lg">Business Analytics</CardTitle>
@@ -246,7 +236,7 @@ function AdminDashboard() {
             <CardHeader>
               <div className="flex items-center gap-3">
                 <div className="p-2 bg-purple-100 rounded-lg">
-                  <BarChart3 className="h-6 w-6 text-purple-600" />
+                  <UserCircle2 className="h-6 w-6 text-amber-600" />
                 </div>
                 <div>
                   <CardTitle className="text-lg">User Management</CardTitle>
@@ -256,14 +246,26 @@ function AdminDashboard() {
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
-                <Button className="w-full" variant="outline" disabled>
-                  User Management
-                </Button>
-                <Button className="w-full" variant="outline" disabled>
-                  User Analytics 
-                </Button>
+                {session?.user?.role === 'admin' ? (
+                  <>
+                    <Link href="/admin/users">
+                      <Button className="w-full bg-amber-600 hover:bg-amber-700" variant="default">
+                        Manage Users
+                      </Button>
+                    </Link>
+                    <Button className="w-full" variant="outline" disabled>
+                      User Analytics 
+                    </Button>
+                  </>
+                ) : (
+                  <>
+                    <Button className="w-full" variant="outline" disabled>
+                      Admin Access Required
+                    </Button>
+                    <p className="text-xs text-gray-500">Contact admin for access</p>
+                  </>
+                )}
               </div>
-              <p className="text-xs text-gray-500 mt-2">Coming soon</p>
             </CardContent>
           </Card>
 
@@ -271,7 +273,7 @@ function AdminDashboard() {
             <CardHeader>
               <div className="flex items-center gap-3">
                 <div className="p-2 bg-purple-100 rounded-lg">
-                  <BarChart3 className="h-6 w-6 text-purple-600" />
+                  <Pen className="h-6 w-6 text-green-600" />
                 </div>
                 <div>
                   <CardTitle className="text-lg">Advnaced Blogs</CardTitle>
@@ -296,7 +298,7 @@ function AdminDashboard() {
             <CardHeader>
               <div className="flex items-center gap-3">
                 <div className="p-2 bg-purple-100 rounded-lg">
-                  <BarChart3 className="h-6 w-6 text-purple-600" />
+                  <PersonStanding className="h-6 w-6 text-fuchsia-600" />
                 </div>
                 <div>
                   <CardTitle className="text-lg">Employees</CardTitle>
@@ -321,7 +323,7 @@ function AdminDashboard() {
             <CardHeader>
               <div className="flex items-center gap-3">
                 <div className="p-2 bg-purple-100 rounded-lg">
-                  <BarChart3 className="h-6 w-6 text-purple-600" />
+                  <BriefcaseBusiness className="h-6 w-6 text-red-600" />
                 </div>
                 <div>
                   <CardTitle className="text-lg">Company </CardTitle>
@@ -341,6 +343,8 @@ function AdminDashboard() {
               <p className="text-xs text-gray-500 mt-2">Coming soon</p>
             </CardContent>
           </Card>
+
+          
 
           {/* Service Scheduling */}
           <Card className="hover:shadow-lg transition-shadow duration-200">
