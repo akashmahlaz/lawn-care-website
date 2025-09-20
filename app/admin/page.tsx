@@ -173,7 +173,7 @@ function AdminDashboard() {
             <CardContent>
               <div className="space-y-3">
                 <Link href="/customers">
-                  <Button className="w-full" variant="default">
+                  <Button className="w-full bg-green-600 hover:bg-green-700" variant="default">
                     View All Customers
                   </Button>
                 </Link>
@@ -202,7 +202,7 @@ function AdminDashboard() {
             <CardContent>
               <div className="space-y-3">
                 <Link href="/invoices">
-                  <Button className="w-full" variant="default">
+                  <Button className="w-full bg-green-600 hover:bg-green-700" variant="default">
                     View All Invoices
                   </Button>
                 </Link>
@@ -213,7 +213,8 @@ function AdminDashboard() {
                 </Link>
               </div>
             </CardContent>
-          </Card>
+          </Card> 
+          
 
           {/* Business Analytics */}
           <Card className="hover:shadow-lg transition-shadow duration-200">
@@ -224,6 +225,106 @@ function AdminDashboard() {
                 </div>
                 <div>
                   <CardTitle className="text-lg">Business Analytics</CardTitle>
+                  <CardDescription>Track performance and revenue insights</CardDescription>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                <Button className="w-full" variant="outline" disabled>
+                  Revenue Reports
+                </Button>
+                <Button className="w-full" variant="outline" disabled>
+                  Customer Analytics
+                </Button>
+              </div>
+              <p className="text-xs text-gray-500 mt-2">Coming soon</p>
+            </CardContent>
+          </Card>
+
+          <Card className="hover:shadow-lg transition-shadow duration-200">
+            <CardHeader>
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-purple-100 rounded-lg">
+                  <BarChart3 className="h-6 w-6 text-purple-600" />
+                </div>
+                <div>
+                  <CardTitle className="text-lg">User Management</CardTitle>
+                  <CardDescription>Manage all your users and user-roles</CardDescription>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                <Button className="w-full" variant="outline" disabled>
+                  User Management
+                </Button>
+                <Button className="w-full" variant="outline" disabled>
+                  User Analytics 
+                </Button>
+              </div>
+              <p className="text-xs text-gray-500 mt-2">Coming soon</p>
+            </CardContent>
+          </Card>
+
+          <Card className="hover:shadow-lg transition-shadow duration-200">
+            <CardHeader>
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-purple-100 rounded-lg">
+                  <BarChart3 className="h-6 w-6 text-purple-600" />
+                </div>
+                <div>
+                  <CardTitle className="text-lg">Advnaced Blogs</CardTitle>
+                  <CardDescription>Create highly Engaging blogs to help people for lawn and reach more customers</CardDescription>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                <Button className="w-full" variant="outline" disabled>
+                  Manage Blogs
+                </Button>
+                <Button className="w-full" variant="outline" disabled>
+                  Blog Analytics
+                </Button>
+              </div>
+              <p className="text-xs text-gray-500 mt-2">Coming soon</p>
+            </CardContent>
+          </Card>
+
+          <Card className="hover:shadow-lg transition-shadow duration-200">
+            <CardHeader>
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-purple-100 rounded-lg">
+                  <BarChart3 className="h-6 w-6 text-purple-600" />
+                </div>
+                <div>
+                  <CardTitle className="text-lg">Employees</CardTitle>
+                  <CardDescription>Manage your all employees and thier salaries, pf and other fund</CardDescription>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                <Button className="w-full" variant="outline" disabled>
+                  View All employees
+                </Button>
+                <Button className="w-full" variant="outline" disabled>
+                  Salaries and fund
+                </Button>
+              </div>
+              <p className="text-xs text-gray-500 mt-2">Coming soon</p>
+            </CardContent>
+          </Card>
+
+          <Card className="hover:shadow-lg transition-shadow duration-200">
+            <CardHeader>
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-purple-100 rounded-lg">
+                  <BarChart3 className="h-6 w-6 text-purple-600" />
+                </div>
+                <div>
+                  <CardTitle className="text-lg">Company </CardTitle>
                   <CardDescription>Track performance and revenue insights</CardDescription>
                 </div>
               </div>
