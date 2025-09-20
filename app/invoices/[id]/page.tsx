@@ -272,7 +272,7 @@ export default function InvoiceViewPage() {
                 <div className="text-sm text-gray-600 space-y-1">
                   <p>New Zealand</p>
                   <p>Phone: 0800 467 856</p>
-                  <p>Email: info@aimbestmowing.co.nz</p>
+                  <p>Email: info@aimbestmowing.com</p>
                 </div>
               </div>
 

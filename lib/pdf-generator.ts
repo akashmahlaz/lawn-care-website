@@ -295,7 +295,7 @@ export async function generateInvoicePDF(invoice: InvoiceData): Promise<Buffer> 
             <div class="company-details">
               New Zealand<br>
               Phone: 0800 467 856<br>
-              Email: info@aimbestmowing.co.nz
+              Email:info@aimbestmowing.com
             </div>
           </div>
           

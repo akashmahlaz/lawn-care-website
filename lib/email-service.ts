@@ -1,31 +1,83 @@
-// Email service configuration
-// This is a basic setup that can be extended with real email providers
+import nodemailer from 'nodemailer'
+import { generateInvoicePDF } from './pdf-generator'
 
 export interface EmailConfig {
   from: string
   to: string
   subject: string
   html: string
+  pdfBuffer?: Buffer
+  invoiceNumber?: string
 }
 
-// In a real application, you would configure this with:
-// - SMTP settings (Gmail, Outlook, etc.)
-// - Email service providers (SendGrid, Mailgun, AWS SES, Resend)
-// - Environment variables for API keys
+// Create nodemailer transporter
+const createTransporter = () => {
+  // Check if we have email configuration
+  const emailHost = process.env.EMAIL_HOST
+  const emailPort = process.env.EMAIL_PORT
+  const emailUser = process.env.EMAIL_USER
+  const emailPass = process.env.EMAIL_PASS
+  const emailSecure = process.env.EMAIL_SECURE === 'true'
+
+  if (!emailHost || !emailUser || !emailPass) {
+    console.warn('Email configuration not found. Using development mode.')
+    return null
+  }
+
+  return nodemailer.createTransport({
+    host: emailHost,
+    port: parseInt(emailPort || '587'),
+    secure: emailSecure, // true for 465, false for other ports
+    auth: {
+      user: emailUser,
+      pass: emailPass,
+    },
+  })
+}
 
 export const sendEmail = async (config: EmailConfig): Promise<boolean> => {
-  // For development/demo purposes, we'll simulate email sending
-  console.log('📧 Email would be sent with the following details:')
-  console.log('From:', config.from)
-  console.log('To:', config.to)
-  console.log('Subject:', config.subject)
-  console.log('HTML Content Preview:', config.html.substring(0, 200) + '...')
+  const transporter = createTransporter()
   
-  // Simulate network delay
-  await new Promise(resolve => setTimeout(resolve, 1000))
-  
-  // Return success (in real implementation, this would be the actual email service response)
-  return true
+  if (!transporter) {
+    // Development mode - simulate email sending
+    console.log('📧 [DEV MODE] Email would be sent with the following details:')
+    console.log('From:', config.from)
+    console.log('To:', config.to)
+    console.log('Subject:', config.subject)
+    console.log('HTML Content Preview:', config.html.substring(0, 200) + '...')
+    if (config.pdfBuffer) {
+      console.log('PDF Attachment: Yes (' + config.pdfBuffer.length + ' bytes)')
+    }
+    
+    // Simulate network delay
+    await new Promise(resolve => setTimeout(resolve, 1000))
+    return true
+  }
+
+  try {
+    const mailOptions: any = {
+      from: config.from,
+      to: config.to,
+      subject: config.subject,
+      html: config.html,
+    }
+
+    // Add PDF attachment if provided
+    if (config.pdfBuffer && config.invoiceNumber) {
+      mailOptions.attachments = [{
+        filename: `invoice-${config.invoiceNumber}.pdf`,
+        content: config.pdfBuffer,
+        contentType: 'application/pdf'
+      }]
+    }
+
+    const result = await transporter.sendMail(mailOptions)
+    console.log('✅ Email sent successfully:', result.messageId)
+    return true
+  } catch (error) {
+    console.error('❌ Failed to send email:', error)
+    return false
+  }
 }
 
 // Email templates
@@ -80,7 +132,7 @@ export const generateInvoiceEmailHTML = (invoice: any): string => {
         <div class="footer">
           <p>Aim Best Mowing<br>
           Phone: 0800 467 856<br>
-          Email: info@aimbestmowing.co.nz</p>
+          Email: info@aimbestmowing.com</p>
         </div>
       </div>
     </body>

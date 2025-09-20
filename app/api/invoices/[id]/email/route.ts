@@ -46,7 +46,7 @@ export async function POST(
     
     // Send email
     const emailSent = await sendEmail({
-      from: 'info@aimbestmowing.co.nz',
+      from: 'info@aimbestmowing.com',
       to: customer.email,
       subject: `Invoice ${invoice.invoiceNumber} from Aim Best Mowing`,
       html: emailHTML
