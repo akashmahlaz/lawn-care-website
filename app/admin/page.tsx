@@ -46,6 +46,40 @@ function AdminDashboard() {
   if (!session?.user) {
     return <LoginForm onSuccess={handleLoginSuccess} />
   }
+
+  // Check if user has admin role
+  if (session.user.role !== 'admin') {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
+        <Card className="w-full max-w-md">
+          <CardHeader className="text-center">
+            <div className="mx-auto w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mb-4">
+              <LogOut className="w-6 h-6 text-red-600" />
+            </div>
+            <CardTitle className="text-2xl text-red-600">Access Denied</CardTitle>
+            <CardDescription>
+              You don't have admin privileges to access this portal.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="text-center space-y-4">
+            <p className="text-sm text-gray-600">
+              Contact an administrator to get admin access.
+            </p>
+            <div className="space-y-2">
+              <Button onClick={handleLogout} className="w-full">
+                Sign Out
+              </Button>
+              <Link href="/">
+                <Button variant="outline" className="w-full">
+                  Back to Website
+                </Button>
+              </Link>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    )
+  }
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}

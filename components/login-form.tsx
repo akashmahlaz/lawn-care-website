@@ -1,7 +1,9 @@
 "use client"
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { signIn, getSession } from 'next-auth/react'
+import { useSearchParams } from 'next/navigation'
+import Link from 'next/link'
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -12,12 +14,20 @@ interface LoginFormProps {
 }
 
 export function LoginForm({ onSuccess }: LoginFormProps) {
+  const searchParams = useSearchParams()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [googleLoading, setGoogleLoading] = useState(false)
+  const [successMessage, setSuccessMessage] = useState('')
+
+  useEffect(() => {
+    if (searchParams.get('signup') === 'success') {
+      setSuccessMessage('Account created successfully! Please sign in.')
+    }
+  }, [searchParams])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -124,6 +134,12 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
               </div>
             </div>
 
+            {successMessage && (
+              <div className="text-sm text-green-600 bg-green-50 p-3 rounded-md">
+                {successMessage}
+              </div>
+            )}
+
             {error && (
               <div className="text-sm text-red-600 bg-red-50 p-3 rounded-md">
                 {error}
@@ -162,6 +178,14 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
           </div>
 
           <div className="mt-6 pt-4 border-t border-gray-200">
+            <div className="text-center">
+              <p className="text-sm text-gray-600 mb-3">
+                Don't have an account?{' '}
+                <Link href="/signup" className="text-blue-600 hover:underline">
+                  Sign up here
+                </Link>
+              </p>
+            </div>
             {/* <p className="text-xs text-gray-500 text-center">
               Demo credentials:<br/>
               <strong>Email:</strong> admin@aimbestmowing.co.nz<br/>
