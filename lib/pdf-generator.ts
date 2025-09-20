@@ -1,33 +1,8 @@
 import { formatCurrency, formatDate } from './utils'
 
-// Only import puppeteer dynamically to avoid client-side bundling
-let puppeteer: any = null
-
-// Lazy load puppeteer only when needed (server-side)
-const getPuppeteer = async () => {
-  if (!puppeteer && typeof window === 'undefined') {
-    puppeteer = await import('puppeteer')
-  }
-  return puppeteer
-}
-
-// Get Chrome executable path from Puppeteer browsers
-const getChromeExecutablePath = async () => {
-  try {
-    const { computeExecutablePath, Browser } = await import('@puppeteer/browsers')
-    const path = await import('path')
-    const os = await import('os')
-    
-    return await computeExecutablePath({
-      browser: Browser.CHROME,
-      buildId: '140.0.7339.82', // Use the installed Chrome version
-      cacheDir: path.join(os.homedir(), '.cache', 'puppeteer')
-    })
-  } catch (error) {
-    console.log('Using default Chrome path:', error)
-    return undefined // Fall back to Puppeteer's default
-  }
-}
+// Check if we're in development or production
+const isDev = process.env.NODE_ENV === 'development'
+const isVercel = process.env.VERCEL === '1'
 
 interface InvoiceData {
   _id: string
@@ -405,42 +380,49 @@ export async function generateInvoicePDF(invoice: InvoiceData): Promise<Buffer> 
   
   let browser;
   try {
-    // Get puppeteer dynamically
-    const puppeteerModule = await getPuppeteer()
-    if (!puppeteerModule) {
-      throw new Error('Puppeteer is not available on client side')
+    // Configure Puppeteer for different environments
+    let launchOptions: any;
+    
+    if (isVercel || process.env.AWS_LAMBDA_FUNCTION_NAME) {
+      // Vercel/AWS Lambda serverless environment
+      const chromium = await import('@sparticuz/chromium');
+      const puppeteer = await import('puppeteer-core');
+      
+      launchOptions = {
+        args: chromium.default.args,
+        defaultViewport: chromium.default.defaultViewport,
+        executablePath: await chromium.default.executablePath(),
+        headless: chromium.default.headless,
+        ignoreHTTPSErrors: true,
+      };
+      
+      browser = await puppeteer.default.launch(launchOptions);
+    } else {
+      // Local development environment
+      const puppeteer = await import('puppeteer');
+      
+      launchOptions = {
+        headless: true,
+        args: [
+          '--no-sandbox',
+          '--disable-setuid-sandbox',
+          '--disable-dev-shm-usage',
+          '--disable-gpu',
+          '--no-first-run',
+          '--disable-extensions',
+          '--disable-background-timer-throttling',
+          '--disable-backgrounding-occluded-windows',
+          '--disable-renderer-backgrounding'
+        ]
+      };
+      
+      browser = await puppeteer.default.launch(launchOptions);
     }
     
-    // Get Chrome executable path
-    const executablePath = await getChromeExecutablePath()
-    
-    // Launch Puppeteer browser with installed Chrome
-    const launchOptions: any = {
-      headless: true,
-      args: [
-        '--no-sandbox',
-        '--disable-setuid-sandbox',
-        '--disable-dev-shm-usage',
-        '--disable-gpu',
-        '--no-first-run',
-        '--disable-extensions',
-        '--disable-background-timer-throttling',
-        '--disable-backgrounding-occluded-windows',
-        '--disable-renderer-backgrounding'
-      ]
-    }
-    
-    // Use installed Chrome if available
-    if (executablePath) {
-      launchOptions.executablePath = executablePath
-    }
-    
-    browser = await puppeteerModule.default.launch(launchOptions)
-    
-    const page = await browser.newPage()
+    const page = await browser.newPage();
     
     // Set the content and wait for it to load
-    await page.setContent(htmlContent, { waitUntil: 'networkidle0' })
+    await page.setContent(htmlContent, { waitUntil: 'networkidle0' });
     
     // Generate PDF
     const pdfBuffer = await page.pdf({
@@ -452,16 +434,22 @@ export async function generateInvoicePDF(invoice: InvoiceData): Promise<Buffer> 
         bottom: '0.5in',
         left: '0.5in'
       }
-    })
+    });
     
-    return Buffer.from(pdfBuffer)
+    return Buffer.from(pdfBuffer);
     
   } catch (error) {
-    console.error('Error generating PDF:', error)
-    throw error
+    console.error('Error generating PDF:', error);
+    console.error('Environment info:', {
+      isDev,
+      isVercel,
+      nodeEnv: process.env.NODE_ENV,
+      vercelEnv: process.env.VERCEL
+    });
+    throw new Error(`PDF generation failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
   } finally {
     if (browser) {
-      await browser.close()
+      await browser.close();
     }
   }
 }

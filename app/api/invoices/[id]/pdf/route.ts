@@ -8,10 +8,13 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  let invoiceId: string | undefined;
+  
   try {
     await connectDB()
     
     const { id } = await params
+    invoiceId = id;
     const invoice = await Invoice.findById(id).populate('customer')
     
     if (!invoice) {
@@ -34,10 +37,15 @@ export async function GET(
     })
     
   } catch (error) {
-    console.error('Error generating PDF:', error)
+    console.error('Error in PDF route:', error);
+    console.error('Error details:', {
+      message: error instanceof Error ? error.message : 'Unknown error',
+      stack: error instanceof Error ? error.stack : 'No stack trace',
+      invoiceId
+    });
     return NextResponse.json(
-      { error: 'Failed to generate PDF' },
+      { error: 'Failed to generate PDF', details: error instanceof Error ? error.message : 'Unknown error' },
       { status: 500 }
-    )
+    );
   }
 }
