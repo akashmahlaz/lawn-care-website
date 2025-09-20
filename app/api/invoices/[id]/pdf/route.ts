@@ -41,10 +41,32 @@ export async function GET(
     console.error('Error details:', {
       message: error instanceof Error ? error.message : 'Unknown error',
       stack: error instanceof Error ? error.stack : 'No stack trace',
-      invoiceId
+      invoiceId,
+      environment: {
+        VERCEL: process.env.VERCEL,
+        VERCEL_ENV: process.env.VERCEL_ENV,
+        NODE_ENV: process.env.NODE_ENV
+      }
     });
+    
+    // Return more detailed error for debugging
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+    const isTimeoutError = errorMessage.includes('timeout') || errorMessage.includes('TimeoutError');
+    const isMemoryError = errorMessage.includes('memory') || errorMessage.includes('OOM');
+    
+    let userFriendlyMessage = 'Failed to generate PDF';
+    if (isTimeoutError) {
+      userFriendlyMessage = 'PDF generation timed out. Please try again.';
+    } else if (isMemoryError) {
+      userFriendlyMessage = 'PDF generation failed due to memory constraints.';
+    }
+    
     return NextResponse.json(
-      { error: 'Failed to generate PDF', details: error instanceof Error ? error.message : 'Unknown error' },
+      { 
+        error: userFriendlyMessage, 
+        details: process.env.NODE_ENV === 'development' ? errorMessage : undefined,
+        type: isTimeoutError ? 'timeout' : isMemoryError ? 'memory' : 'general'
+      },
       { status: 500 }
     );
   }

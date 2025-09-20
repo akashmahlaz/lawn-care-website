@@ -112,7 +112,7 @@ function generatePrintHTML(invoice: InvoiceData): string {
             Professional Lawn Care Services<br>
             New Zealand<br>
             Phone: 0800 467 856<br>
-            Email: info@aimbestmowing.co.nz
+            Email: info@aimbestmowing.com<br>
           </div>
         </div>
         <div class="invoice-title">

@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { ArrowLeft, Edit, FileText, Mail, Printer, Trash2, Download } from 'lucide-react'
@@ -18,6 +18,7 @@ import {
   TableFooter,
 } from '@/components/ui/table'
 import { InvoiceStatusBadge } from '@/components/invoice-status-badge'
+import { generateInvoicePDFWithJsPDF } from '@/lib/jspdf-generator'
 
 interface InvoiceItem {
   id: string
@@ -72,8 +73,14 @@ export default function InvoiceViewPage() {
     try {
       const response = await fetch(`/api/invoices/${invoiceId}`)
       if (response.ok) {
-        const data = await response.json()
-        setInvoice(data.invoice)
+        try {
+          const data = await response.json()
+          setInvoice(data.invoice)
+        } catch (parseError) {
+          console.error('❌ Failed to parse invoice response as JSON:', parseError)
+          alert('Failed to load invoice data')
+          router.push('/invoices')
+        }
       } else {
         alert('Invoice not found')
         router.push('/invoices')
@@ -100,8 +107,15 @@ export default function InvoiceViewPage() {
       if (response.ok) {
         router.push('/invoices')
       } else {
-        const data = await response.json()
-        alert(data.error || 'Failed to delete invoice')
+        let errorMessage = 'Failed to delete invoice'
+        try {
+          const data = await response.json()
+          errorMessage = data.error || errorMessage
+        } catch (parseError) {
+          console.error('❌ Failed to parse delete response as JSON:', parseError)
+          errorMessage = `Delete failed (${response.status})`
+        }
+        alert(errorMessage)
       }
     } catch (error) {
       console.error('Error deleting invoice:', error)
@@ -113,35 +127,14 @@ export default function InvoiceViewPage() {
     if (!invoice) return
     
     try {
-      // Fetch the PDF file from the API
-      const response = await fetch(`/api/invoices/${invoiceId}/pdf`)
-      
-      if (!response.ok) {
-        throw new Error('Failed to generate PDF')
-      }
-      
-      // Get the PDF as a blob
-      const pdfBlob = await response.blob()
-      
-      // Create a download link
-      const downloadUrl = window.URL.createObjectURL(pdfBlob)
-      const downloadLink = document.createElement('a')
-      downloadLink.href = downloadUrl
-      downloadLink.download = `invoice-${invoice.invoiceNumber}.pdf`
-      
-      // Trigger the download
-      document.body.appendChild(downloadLink)
-      downloadLink.click()
-      document.body.removeChild(downloadLink)
-      
-      // Clean up the URL object
-      window.URL.revokeObjectURL(downloadUrl)
-      
+      generateInvoicePDFWithJsPDF(invoice)
+      console.log('✅ PDF generated successfully using jsPDF')
     } catch (error) {
-      console.error('Error downloading PDF:', error)
-      alert('Failed to download PDF')
+      console.error('❌ PDF generation failed:', error)
+      alert('Failed to generate PDF. Please try again.')
     }
   }
+  
 
   const handleSendEmail = async () => {
     if (!invoice) return
@@ -151,7 +144,13 @@ export default function InvoiceViewPage() {
         method: 'POST'
       })
       
-      const data = await response.json()
+      let data: any = null
+      try {
+        data = await response.json()
+      } catch (parseError) {
+        console.error('❌ Failed to parse email response as JSON:', parseError)
+        throw new Error('Server returned invalid response')
+      }
       
       if (response.ok) {
         alert(data.message || 'Invoice sent successfully!')
@@ -231,20 +230,29 @@ export default function InvoiceViewPage() {
             <Printer className="w-4 h-4 mr-2" />
             Print
           </Button>
-          <Button variant="outline" size="sm" onClick={handleDownloadPDF}>
+          
+          <Button 
+            variant="default" 
+            size="sm" 
+            onClick={handleDownloadPDF}
+            className="bg-green-600 hover:bg-green-700"
+          >
             <Download className="w-4 h-4 mr-2" />
-            PDF
+            Download PDF
           </Button>
+          
           <Button variant="outline" size="sm" onClick={handleSendEmail}>
             <Mail className="w-4 h-4 mr-2" />
             Email
           </Button>
+          
           <Link href={`/invoices/${invoice._id}/edit`}>
             <Button variant="outline" size="sm">
               <Edit className="w-4 h-4 mr-2" />
               Edit
             </Button>
           </Link>
+          
           <Button variant="outline" size="sm" onClick={handleDelete} className="text-red-600 hover:text-red-700">
             <Trash2 className="w-4 h-4 mr-2" />
             Delete

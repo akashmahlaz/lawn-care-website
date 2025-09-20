@@ -1,4 +1,4 @@
-import { InvoiceStatus, getInvoiceStatusColor } from '@/lib/invoices'
+import { InvoiceStatus, getInvoiceStatusColor } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 
 interface InvoiceStatusBadgeProps {

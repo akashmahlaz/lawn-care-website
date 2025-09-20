@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import { useRouter, useParams } from 'next/navigation'
 import Link from 'next/link'
 import { ArrowLeft, Plus, Trash2, Save } from 'lucide-react'
-import { formatCurrency, InvoiceItem as IInvoiceItem } from '@/lib/utils'
+import { formatCurrency, InvoiceItem as IInvoiceItem, calculateInvoiceSubtotal, calculateGST, calculateInvoiceTotal } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -109,17 +109,6 @@ export default function EditInvoicePage() {
     }
   }
 
-  const calculateInvoiceSubtotal = (items: InvoiceItem[]): number => {
-    return items.reduce((sum, item) => sum + item.amount, 0)
-  }
-
-  const calculateGST = (subtotal: number): number => {
-    return subtotal * 0.15 // 15% GST
-  }
-
-  const calculateInvoiceTotal = (subtotal: number, gst: number): number => {
-    return subtotal + gst
-  }
 
   const selectedCustomer = customers.find(c => c._id === selectedCustomerId)
   const subtotal = calculateInvoiceSubtotal(items)

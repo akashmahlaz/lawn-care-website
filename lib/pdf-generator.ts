@@ -383,22 +383,33 @@ export async function generateInvoicePDF(invoice: InvoiceData): Promise<Buffer> 
     // Configure Puppeteer for different environments
     let launchOptions: any;
     
-    if (isVercel || process.env.AWS_LAMBDA_FUNCTION_NAME) {
+    if (isVercel || process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.VERCEL_ENV) {
       // Vercel/AWS Lambda serverless environment
+      console.log('🚀 Running in serverless environment');
+      
       const chromium = await import('@sparticuz/chromium');
       const puppeteer = await import('puppeteer-core');
       
+      // Configure Chrome for serverless
       launchOptions = {
-        args: chromium.default.args,
+        args: [
+          ...chromium.default.args,
+          '--hide-scrollbars',
+          '--disable-web-security',
+          '--disable-features=VizDisplayCompositor',
+        ],
         defaultViewport: chromium.default.defaultViewport,
         executablePath: await chromium.default.executablePath(),
         headless: chromium.default.headless,
         ignoreHTTPSErrors: true,
+        ignoreDefaultArgs: ['--disable-extensions'],
       };
       
+      console.log('✅ Chromium configured for serverless');
       browser = await puppeteer.default.launch(launchOptions);
     } else {
       // Local development environment
+      console.log('🏠 Running in local development');
       const puppeteer = await import('puppeteer');
       
       launchOptions = {
@@ -421,10 +432,19 @@ export async function generateInvoicePDF(invoice: InvoiceData): Promise<Buffer> 
     
     const page = await browser.newPage();
     
-    // Set the content and wait for it to load
-    await page.setContent(htmlContent, { waitUntil: 'networkidle0' });
+    // Set viewport for consistent rendering
+    await page.setViewport({ width: 1024, height: 768 });
     
-    // Generate PDF
+    // Set shorter timeout for Vercel
+    const timeout = isVercel ? 15000 : 30000;
+    
+    // Set the content and wait for it to load
+    await page.setContent(htmlContent, { 
+      waitUntil: 'networkidle0',
+      timeout 
+    });
+    
+    // Generate PDF with optimized settings for serverless
     const pdfBuffer = await page.pdf({
       format: 'A4',
       printBackground: true,
@@ -433,7 +453,8 @@ export async function generateInvoicePDF(invoice: InvoiceData): Promise<Buffer> 
         right: '0.5in',
         bottom: '0.5in',
         left: '0.5in'
-      }
+      },
+      timeout
     });
     
     return Buffer.from(pdfBuffer);

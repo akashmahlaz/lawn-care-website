@@ -69,6 +69,7 @@ export interface IInvoice extends Document {
   issueDate: Date
   dueDate: Date
   paidDate?: Date
+  sentDate?: Date
   notes?: string
   createdAt: Date
   updatedAt: Date
@@ -96,6 +97,7 @@ const InvoiceSchema = new Schema<IInvoice>({
   issueDate: { type: Date, required: true },
   dueDate: { type: Date, required: true },
   paidDate: { type: Date },
+  sentDate: { type: Date },
   notes: { type: String }
 }, {
   timestamps: true
