@@ -133,12 +133,6 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       return session
     }
   },
-  pages: {
-    signIn: '/admin',
-  },
-  session: {
-    strategy: "jwt",
-  },
   trustHost: true,
   secret: process.env.AUTH_SECRET,
 })

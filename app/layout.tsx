@@ -12,11 +12,12 @@ export const metadata: Metadata = {
   applicationName: 'Aim Best Mowing',
   keywords: ['Lawn Mowing', 'Garden Maintenance', 'Hedge Trimming', 'Landscaping', 'Gutter Cleaning', 'Rubbish Removal', 'Invercargill', 'Southland', 'New Zealand'],
   authors: [{ name: 'Akashdeep Singh', url: 'https://akashdeep.dev' }],
-  colorScheme: 'light dark',
   creator: 'Akashdeep Singh',
   publisher: 'Akashdeep Singh',
   metadataBase: new URL('https://aimbestmowing.com'),
 }
+
+
 
 export default function RootLayout({
   children,
