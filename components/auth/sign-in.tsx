@@ -5,5 +5,5 @@ import { signIn } from "next-auth/react"
 import { Button } from "../ui/button"
  
 export default function SignIn() {
-  return <Button className="bg-gradient-to-bl from-green-600 via-blue-600 to-red-600" onClick={() => signIn("google")}>Sign in with Google</Button>
+  return <Button className="bg-green-600 hover:bg-green-600/90 justify-items-center" onClick={() => signIn("google")}>Sign in with Google</Button>
 }

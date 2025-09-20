@@ -203,8 +203,8 @@ export default function InvoicesPage() {
                     <TableCell className="text-right">
                       <div className="flex items-center justify-end space-x-2">
                         <Link href={`/invoices/${invoice._id}`}>
-                          <Button variant="ghost" size="sm">
-                            <Eye className="w-4 h-4" />
+                          <Button className='text-green-600' variant="ghost" size="sm">
+                            {/* <Eye className="w-4 h-4" />Open */}View
                           </Button>
                         </Link>
                         <Link href={`/invoices/${invoice._id}/edit`}>
@@ -212,11 +212,11 @@ export default function InvoicesPage() {
                             <Edit className="w-4 h-4" />
                           </Button>
                         </Link>
-                        <Button variant="ghost" size="sm" onClick={() => {
+                        {/* <Button variant="ghost" size="sm" onClick={() => {
                           alert('PDF generation will be available soon!')
                         }}>
                           <FileText className="w-4 h-4" />
-                        </Button>
+                        </Button> */}
                         <Button variant="ghost" size="sm" onClick={async () => {
                           if (confirm('Are you sure you want to delete this invoice?')) {
                             try {
