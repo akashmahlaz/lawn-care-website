@@ -1,12 +1,13 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { useSession, signOut } from "next-auth/react"
+import { useSession } from "next-auth/react"
 import Link from "next/link"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Users, FileText, Settings, BarChart3, Calendar, DollarSign, LogOut, BriefcaseBusiness, BookAIcon, GitGraph, UserCircle2, BookUser, BookPlus, Pen, PersonStanding, CircleDollarSign } from "lucide-react"
 import { LoginForm } from "@/components/login-form"
+import SignOut from "@/components/auth/sign-out"
 
 
 function AdminDashboard() {
@@ -22,14 +23,6 @@ function AdminDashboard() {
   const handleLoginSuccess = () => {
     // This will trigger a session refresh
     window.location.reload()
-  }
-
-  const handleLogout = async () => {
-    try {
-      await signOut({ callbackUrl: '/admin' })
-    } catch (error) {
-      console.error('Logout failed:', error)
-    }
   }
 
   if (loading || status === 'loading') {
@@ -66,9 +59,7 @@ function AdminDashboard() {
               Contact an administrator to get admin access.
             </p>
             <div className="space-y-2">
-              <Button onClick={handleLogout} className="w-full">
-                Sign Out
-              </Button>
+              <SignOut />
               <Link href="/">
                 <Button variant="outline" className="w-full">
                   Back to Website
@@ -100,15 +91,7 @@ function AdminDashboard() {
                 Back to Website
               </Button>
             </Link>
-            <Button 
-              variant="outline" 
-              size="sm" 
-              onClick={handleLogout}
-              className="flex items-center gap-2"
-            >
-              <LogOut size={16} />
-              Logout
-            </Button>
+            <SignOut />
           </div>
         </div>
       </header>

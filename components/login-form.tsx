@@ -7,7 +7,8 @@ import Link from 'next/link'
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Lock, Eye, EyeOff, Mail } from "lucide-react"
+import { Lock, Eye, EyeOff } from "lucide-react"
+import SignIn from "@/components/auth/sign-in"
 
 interface LoginFormProps {
   onSuccess: () => void
@@ -20,7 +21,6 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  const [googleLoading, setGoogleLoading] = useState(false)
   const [successMessage, setSuccessMessage] = useState('')
 
   useEffect(() => {
@@ -56,29 +56,6 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
       setError('Network error. Please try again.')
     } finally {
       setLoading(false)
-    }
-  }
-
-  const handleGoogleSignIn = async () => {
-    setGoogleLoading(true)
-    setError('')
-    
-    try {
-      const result = await signIn('google', {
-        redirect: false,
-        callbackUrl: '/admin'
-      })
-      
-      if (result?.error) {
-        setError('Google sign-in failed')
-      } else if (result?.url) {
-        // Redirect to admin panel
-        window.location.href = result.url
-      }
-    } catch (error) {
-      setError('Google sign-in error. Please try again.')
-    } finally {
-      setGoogleLoading(false)
     }
   }
 
@@ -149,7 +126,7 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
             <Button
               type="submit"
               className="w-full"
-              disabled={loading || googleLoading}
+              disabled={loading}
             >
               {loading ? 'Signing in...' : 'Sign In'}
             </Button>
@@ -165,16 +142,9 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
               </div>
             </div>
             
-            <Button
-              type="button"
-              variant="outline"
-              className="w-full mt-4 flex items-center gap-2"
-              onClick={handleGoogleSignIn}
-              disabled={loading || googleLoading}
-            >
-              <Mail className="w-4 h-4" />
-              {googleLoading ? 'Signing in...' : 'Sign in with Google'}
-            </Button>
+            <div className="mt-4">
+              <SignIn />
+            </div>
           </div>
 
           <div className="mt-6 pt-4 border-t border-gray-200">
