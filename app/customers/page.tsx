@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from 'react'
+import { useSession } from 'next-auth/react'
 import Link from 'next/link'
 import { Plus, Edit, Trash2, User } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -14,7 +15,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { ProtectedLayout } from '@/components/protected-layout'
+import { LoginForm } from '@/components/login-form'
 
 interface Customer {
   _id: string
@@ -32,13 +33,20 @@ interface Customer {
 }
 
 export default function CustomersPage() {
+  const { data: session, status } = useSession()
   const [customers, setCustomers] = useState<Customer[]>([])
   const [loading, setLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState('')
 
   useEffect(() => {
-    fetchCustomers()
-  }, [])
+    if (status !== 'loading') {
+      if (session?.user?.role === 'admin') {
+        fetchCustomers()
+      } else {
+        setLoading(false)
+      }
+    }
+  }, [session, status])
 
   const fetchCustomers = async () => {
     try {
@@ -52,23 +60,56 @@ export default function CustomersPage() {
     }
   }
 
+  const handleLoginSuccess = () => {
+    window.location.reload()
+  }
+
+  // Show loading while checking authentication
+  if (status === 'loading' || loading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto"></div>
+          <p className="mt-4 text-gray-600">Loading...</p>
+        </div>
+      </div>
+    )
+  }
+
+  // Show login form if not authenticated
+  if (!session?.user) {
+    return <LoginForm onSuccess={handleLoginSuccess} />
+  }
+
+  // Check if user has admin role
+  if (session.user.role !== 'admin') {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
+        <Card className="w-full max-w-md">
+          <CardHeader className="text-center">
+            <CardTitle className="text-2xl text-red-600">Access Denied</CardTitle>
+          </CardHeader>
+          <CardContent className="text-center space-y-4">
+            <p className="text-sm text-gray-600">
+              You need admin privileges to access customer management.
+            </p>
+            <Link href="/admin">
+              <Button variant="outline" className="w-full">
+                Back to Admin Dashboard
+              </Button>
+            </Link>
+          </CardContent>
+        </Card>
+      </div>
+    )
+  }
+
   const filteredCustomers = customers.filter(customer =>
     customer.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     customer.email.toLowerCase().includes(searchTerm.toLowerCase())
   )
 
-  if (loading) {
-    return (
-      <ProtectedLayout>
-        <div className="container mx-auto py-10 px-4">
-          <div className="text-center">Loading customers...</div>
-        </div>
-      </ProtectedLayout>
-    )
-  }
-
   return (
-    <ProtectedLayout>
     <div className="container mx-auto py-10 px-4">
       <div className="flex items-center justify-between mb-8">
         <div>
@@ -191,6 +232,5 @@ export default function CustomersPage() {
         </CardContent>
       </Card>
     </div>
-    </ProtectedLayout>
   )
 }

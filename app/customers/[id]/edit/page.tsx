@@ -1,6 +1,8 @@
 "use client"
+"use client"
 
 import { useState, useEffect } from 'react'
+import { useSession } from 'next-auth/react'
 import { useRouter, useParams } from 'next/navigation'
 import Link from 'next/link'
 import { ArrowLeft, Save } from 'lucide-react'
@@ -8,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { LoginForm } from '@/components/login-form'
 
 interface Customer {
   _id: string
@@ -24,6 +27,7 @@ interface Customer {
 }
 
 export default function EditCustomerPage() {
+  const { data: session, status } = useSession()
   const router = useRouter()
   const params = useParams()
   const customerId = params.id as string
@@ -42,6 +46,50 @@ export default function EditCustomerPage() {
       country: 'New Zealand'
     }
   })
+
+  const handleLoginSuccess = () => {
+    window.location.reload()
+  }
+
+  // Show loading while checking authentication
+  if (status === 'loading') {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto"></div>
+          <p className="mt-4 text-gray-600">Loading...</p>
+        </div>
+      </div>
+    )
+  }
+
+  // Show login form if not authenticated
+  if (!session?.user) {
+    return <LoginForm onSuccess={handleLoginSuccess} />
+  }
+
+  // Check if user has admin role
+  if (session.user.role !== 'admin') {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
+        <Card className="w-full max-w-md">
+          <CardHeader className="text-center">
+            <CardTitle className="text-2xl text-red-600">Access Denied</CardTitle>
+          </CardHeader>
+          <CardContent className="text-center space-y-4">
+            <p className="text-sm text-gray-600">
+              You need admin privileges to edit customers.
+            </p>
+            <Link href="/admin">
+              <Button variant="outline" className="w-full">
+                Back to Admin Dashboard
+              </Button>
+            </Link>
+          </CardContent>
+        </Card>
+      </div>
+    )
+  }
 
   useEffect(() => {
     fetchCustomer()

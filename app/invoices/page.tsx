@@ -1,7 +1,9 @@
 "use client"
+"use client"
 
 import Link from 'next/link'
 import { useState, useEffect } from 'react'
+import { useSession } from 'next-auth/react'
 import { Plus, Eye, Edit, Trash2, FileText, Search } from 'lucide-react'
 import { formatCurrency, formatDate } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -16,7 +18,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { InvoiceStatusBadge } from '@/components/invoice-status-badge'
-import { ProtectedLayout } from '@/components/protected-layout'
+import { LoginForm } from '@/components/login-form'
 
 interface Invoice {
   _id: string
@@ -34,10 +36,55 @@ interface Invoice {
 }
 
 export default function InvoicesPage() {
+  const { data: session, status } = useSession()
   const [invoices, setInvoices] = useState<Invoice[]>([])
   const [loading, setLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState('')
   const [statusFilter, setStatusFilter] = useState<string>('all')
+
+  const handleLoginSuccess = () => {
+    window.location.reload()
+  }
+
+  // Show loading while checking authentication
+  if (status === 'loading') {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto"></div>
+          <p className="mt-4 text-gray-600">Loading...</p>
+        </div>
+      </div>
+    )
+  }
+
+  // Show login form if not authenticated
+  if (!session?.user) {
+    return <LoginForm onSuccess={handleLoginSuccess} />
+  }
+
+  // Check if user has admin role
+  if (session.user.role !== 'admin') {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
+        <Card className="w-full max-w-md">
+          <CardHeader className="text-center">
+            <CardTitle className="text-2xl text-red-600">Access Denied</CardTitle>
+          </CardHeader>
+          <CardContent className="text-center space-y-4">
+            <p className="text-sm text-gray-600">
+              You need admin privileges to access invoice management.
+            </p>
+            <Link href="/admin">
+              <Button variant="outline" className="w-full">
+                Back to Admin Dashboard
+              </Button>
+            </Link>
+          </CardContent>
+        </Card>
+      </div>
+    )
+  }
 
   useEffect(() => {
     fetchInvoices()
@@ -82,18 +129,7 @@ export default function InvoicesPage() {
     .reduce((sum, invoice) => sum + invoice.total, 0)
   const outstandingAmount = totalAmount - paidAmount
 
-  if (loading) {
-    return (
-      <ProtectedLayout>
-        <div className="container mx-auto py-10 px-4">
-          <div className="text-center">Loading invoices...</div>
-        </div>
-      </ProtectedLayout>
-    )
-  }
-
   return (
-    <ProtectedLayout>
     <div className="container mx-auto py-10 px-4">
       <div className="flex items-center justify-between mb-8">
         <div>
@@ -246,6 +282,5 @@ export default function InvoicesPage() {
         </CardContent>
       </Card>
     </div>
-    </ProtectedLayout>
   )
 }
