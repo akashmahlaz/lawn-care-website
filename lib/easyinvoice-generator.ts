@@ -51,8 +51,8 @@ export const generateInvoicePDFWithEasyInvoice = async (invoice: Invoice): Promi
         company: "Aim Best Mowing",
         address: "New Zealand",
         phone: "0800 467 856",
-        email: "info@aimbestmowing.co.nz",
-        website: "www.aimbestmowing.co.nz",
+        email: "info@aimbestmowing.com",
+        website: "www.aimbestmowing.com",
         // Custom styling
         custom1: "Professional Lawn Care Services",
         custom2: "",

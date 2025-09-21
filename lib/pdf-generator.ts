@@ -108,7 +108,7 @@ export const generateInvoicePDF = async (invoice: any): Promise<Buffer> => {
             
             <div class="footer">
               <p><strong>Aim Best Mowing</strong> - Professional Lawn Care Services</p>
-              <p>Phone: 0800 467 856 | Email: info@aimbestmowing.co.nz</p>
+              <p>Phone: 0800 467 856 | Email: info@aimbestmowing.com</p>
               <p>Thank you for your business!</p>
             </div>
           </body>

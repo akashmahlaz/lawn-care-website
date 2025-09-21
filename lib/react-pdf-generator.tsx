@@ -106,7 +106,7 @@ export const InvoicePDFContent: React.FC<{ invoice: Invoice }> = ({ invoice }) =
           }}>
             New Zealand<br />
             Phone: 0800 467 856<br />
-            Email: info@aimbestmowing.co.nz
+            Email: info@aimbestmowing.com
           </div>
         </div>
         

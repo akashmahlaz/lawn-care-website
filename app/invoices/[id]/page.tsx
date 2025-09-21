@@ -17,6 +17,7 @@ import {
   TableRow,
   TableFooter,
 } from '@/components/ui/table'
+import { Skeleton } from '@/components/ui/skeleton'
 import { InvoiceStatusBadge } from '@/components/invoice-status-badge'
 import { generateInvoicePDFWithJsPDF } from '@/lib/jspdf-generator'
 
@@ -277,7 +278,7 @@ export default function InvoiceViewPage() {
           
           <div class="footer">
             <p><strong>Aim Best Mowing</strong> - Professional Lawn Care Services</p>
-            <p>Phone: 0800 467 856 | Email: info@aimbestmowing.co.nz</p>
+            <p>Phone: 0800 467 856 | Email: info@aimbestmowing.com</p>
             <p>Thank you for your business!</p>
           </div>
           
@@ -299,8 +300,173 @@ export default function InvoiceViewPage() {
 
   if (loading) {
     return (
-      <div className="container mx-auto py-10 px-4">
-        <div className="text-center">Loading invoice...</div>
+      <div className="container mx-auto py-10 px-4 max-w-4xl">
+        {/* Header Skeleton */}
+        <div className="flex items-center justify-between mb-8">
+          <div className="flex items-center space-x-4">
+            <Skeleton className="h-9 w-32" />
+            <div>
+              <Skeleton className="h-8 w-48 mb-2" />
+              <div className="flex items-center space-x-4">
+                <Skeleton className="h-6 w-16" />
+                <Skeleton className="h-4 w-32" />
+              </div>
+            </div>
+          </div>
+          
+          <div className="flex items-center space-x-2">
+            <Skeleton className="h-9 w-20" />
+            <Skeleton className="h-9 w-32" />
+            <Skeleton className="h-9 w-20" />
+            <Skeleton className="h-9 w-16" />
+            <Skeleton className="h-9 w-20" />
+          </div>
+        </div>
+
+        {/* Content Skeleton */}
+        <div className="space-y-6">
+          {/* Header Section Skeleton */}
+          <Card className="overflow-hidden border-2">
+            <CardHeader className="bg-gradient-to-r from-green-600 to-green-700 text-white">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <Skeleton className="h-12 w-12 rounded-lg bg-white/20" />
+                  <div>
+                    <Skeleton className="h-6 w-40 mb-2 bg-white/20" />
+                    <Skeleton className="h-4 w-48 bg-white/20" />
+                  </div>
+                </div>
+                <div className="text-right">
+                  <Skeleton className="h-8 w-32 mb-2 bg-white/20" />
+                  <Skeleton className="h-6 w-24 bg-white/20" />
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent className="p-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div className="space-y-3">
+                  <Skeleton className="h-5 w-16" />
+                  <Skeleton className="h-4 w-32" />
+                  <Skeleton className="h-4 w-28" />
+                  <Skeleton className="h-4 w-36" />
+                  <Skeleton className="h-4 w-40" />
+                </div>
+                <div className="space-y-3">
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-6 w-24" />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Bill To Skeleton */}
+          <Card>
+            <CardHeader className="pb-4">
+              <Skeleton className="h-6 w-20" />
+            </CardHeader>
+            <CardContent>
+              <div className="bg-gray-50 p-4 rounded-lg space-y-2">
+                <Skeleton className="h-5 w-48" />
+                <Skeleton className="h-4 w-56" />
+                <Skeleton className="h-4 w-40" />
+                <Skeleton className="h-4 w-32" />
+                <Skeleton className="h-4 w-28" />
+                <div className="pt-3 border-t border-gray-200 space-y-1">
+                  <Skeleton className="h-4 w-60" />
+                  <Skeleton className="h-4 w-44" />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Items and Summary Skeleton */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {/* Items Table Skeleton */}
+            <div className="lg:col-span-2">
+              <Card>
+                <CardHeader>
+                  <Skeleton className="h-6 w-32" />
+                </CardHeader>
+                <CardContent className="p-0">
+                  <Table>
+                    <TableHeader>
+                      <TableRow className="bg-gray-50">
+                        <TableHead><Skeleton className="h-4 w-20" /></TableHead>
+                        <TableHead className="text-center"><Skeleton className="h-4 w-8" /></TableHead>
+                        <TableHead className="text-right"><Skeleton className="h-4 w-12" /></TableHead>
+                        <TableHead className="text-right"><Skeleton className="h-4 w-16" /></TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {[1, 2, 3].map((i) => (
+                        <TableRow key={i}>
+                          <TableCell><Skeleton className="h-4 w-full" /></TableCell>
+                          <TableCell className="text-center"><Skeleton className="h-4 w-8" /></TableCell>
+                          <TableCell className="text-right"><Skeleton className="h-4 w-16" /></TableCell>
+                          <TableCell className="text-right"><Skeleton className="h-4 w-20" /></TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Summary Skeleton */}
+            <Card className="h-fit">
+              <CardHeader>
+                <Skeleton className="h-6 w-32" />
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-3">
+                  <div className="flex justify-between items-center py-2 border-b">
+                    <Skeleton className="h-4 w-16" />
+                    <Skeleton className="h-4 w-20" />
+                  </div>
+                  <div className="flex justify-between items-center py-2 border-b">
+                    <Skeleton className="h-4 w-20" />
+                    <Skeleton className="h-4 w-16" />
+                  </div>
+                  <div className="py-3 bg-green-50 rounded-lg px-3">
+                    <div className="flex justify-between items-center">
+                      <Skeleton className="h-5 w-12" />
+                      <Skeleton className="h-5 w-24" />
+                    </div>
+                  </div>
+                </div>
+                
+                <div className="pt-4 border-t space-y-2">
+                  <Skeleton className="h-6 w-16" />
+                  <Skeleton className="h-4 w-full" />
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Notes Skeleton */}
+          <Card>
+            <CardHeader>
+              <Skeleton className="h-6 w-16" />
+            </CardHeader>
+            <CardContent>
+              <Skeleton className="h-16 w-full" />
+            </CardContent>
+          </Card>
+
+          {/* Payment Terms Skeleton */}
+          <Card>
+            <CardHeader>
+              <Skeleton className="h-6 w-32" />
+            </CardHeader>
+            <CardContent className="space-y-2">
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-3/4" />
+              <Skeleton className="h-4 w-1/2" />
+            </CardContent>
+          </Card>
+        </div>
       </div>
     )
   }

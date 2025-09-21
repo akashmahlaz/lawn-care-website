@@ -177,7 +177,7 @@ export const generateInvoiceEmailHTML = (invoice: InvoiceEmailData, includeDownl
         <div class="footer">
           <p><strong>Aim Best Mowing</strong></p>
           <p>Professional Lawn Care Services</p>
-          <p>Phone: 0800 467 856 | Email: info@aimbestmowing.co.nz</p>
+          <p>Phone: 0800 467 856 | Email: info@aimbestmowing.com</p>
           <p>New Zealand</p>
         </div>
       </body>
