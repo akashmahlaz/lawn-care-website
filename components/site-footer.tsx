@@ -24,12 +24,12 @@ export function SiteFooter() {
               </Link>
             </li>
             <li>
-              <Link href="/privacy-policy" className="text-slate-500 hover:opacity-80">
+              <Link href="/privacy" className="text-slate-500 hover:opacity-80">
                 Privacy Policy 
               </Link>
             </li>
             <li>
-              <Link href="/terms-and-conditions" className="text-slate-500 hover:opacity-80">
+              <Link href="/terms" className="text-slate-500 hover:opacity-80">
                 Terms and Conditions 
               </Link>
             </li>
